@@ -1,0 +1,6 @@
+.upstream_ref/
+__pycache__/
+*.pyc
+.lake/
+scratch/
+
