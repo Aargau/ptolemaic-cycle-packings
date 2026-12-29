@@ -1,0 +1,580 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\makeatletter
+\def\paragraph{\@startsection{paragraph}{4}\z@{.65\linespacing\@plus.2\linespacing}{-.5em}{\normalfont\bfseries}}
+\makeatother
+
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Three-Site Equality Rigidity and Mixed-Odd-Length Phase Transitions for Ptolemaic Fractional Cycle Packings},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\COP}{\mathcal{COP}}
+\newcommand{\CAT}{\mathrm{CAT}(0)}
+
+\title[Rigidity and Mixed-Length Ptolemaic Cycle Packings]{Three-Site Equality Rigidity and Mixed-Odd-Length Phase Transitions for Ptolemaic Fractional Cycle Packings}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA (ORCID: 0009-0006-0452-8314)}
+\email{bronder@corabo.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 51K05, 05C12; Secondary 05C70, 90C22}
+\keywords{Ptolemaic inequality, CAT(0) spaces, copositive programming, fractional cycle packings, metric rigidity, exact rational certificates, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+For a finite weighted graph $(G, w)$, let $\kappa_P(G, w)$ denote the maximum edge-distance sum over symmetric pseudometrics obeying Ptolemy's inequality and Zhou's copositive normalization $\mathbf{1}\mathbf{1}^\top - 2D \in \COP_{|V|}$. Given a fractional decomposition of $w$ into simple odd cycles of total cycle weight $T$, total edge weight $W$, and fractional packing weight $\nu$ on three-site-incompatible cycle subfamilies, Lepiarz recently proved sharp upper bounds for common odd cycle lengths and posed two open questions: (1) whether equality forces every active pseudometric quotient to collapse onto three metric sites $\{A, B, S\}$ (implying $\nu \in \Z$ on unit-weight decompositions), and (2) whether $\kappa_P(G, w) \le Q_2(W, T, \nu) := W - T + \frac{(T - \nu)^2}{4(W - 2T + \nu)}$ holds when cycles of different odd lengths $n_C \ge 5$ mix.
+
+We resolve Question~1 positively across all common odd lengths $n \ge 7$ ($0 < 2\nu \le T$) and $n = 5$ ($T \ge 3\nu > 0$): although $\{A, B, S\}$ admits a four-site Ptolemaic and rank-three sum-of-squares copositive metric extension $\{A, B, S, X\}$, no incompatible odd-cycle network can populate $X$ at equality, forcing profile $((n - 2)T + \nu, T - \nu, T - \nu)$ and integral $\nu \in \Z$ on unit decompositions. For Question~2, we prove $\kappa_P(G, w) \le Q_2(W, T, \nu)$ unconditionally for all mixed odd lengths $n_C \ge 7$, classify all eight incompatible $(C_5, C_7)$ pairs ($\max \kappa_P = 361/36$), and establish a mixed-pentagon phase transition $p \ge [3\nu - T - T_{\ge 7}]_+ > 0$ and $\kappa_P(B_2 \sqcup C_N) = N + 7 + \frac{1}{4(N + 6)} < Q_2(N + 10, 3, 1)$ where $Q_2$ is strictly slack.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $G = (V, E)$ be a finite simple graph with nonnegative edge weights $w : E \to \R_{\ge 0}$. A symmetric function $d : V \times V \to \R_{\ge 0}$ with $d_{ii} = 0$ is an \emph{admissible Ptolemaic pseudometric} if it satisfies the triangle inequality, Ptolemy's inequality
+\begin{equation}
+  \label{eq:ptolemy}
+  d_{ik} d_{j\ell} \;\le\; d_{ij} d_{k\ell} + d_{i\ell} d_{jk} \qquad \text{for all } i, j, k, \ell \in V,
+\end{equation}
+and Zhou's continuous copositive diameter normalization \cite{Dur10,Zho26}
+\begin{equation}
+  \label{eq:copositive}
+  4 \sum_{\{i,j\} \subset V} u_i u_j d_{ij} \;\le\; \Bigl(\sum_{i \in V} u_i\Bigr)^2 \qquad \text{for all } u \in \R_{\ge 0}^V,
+\end{equation}
+equivalently $\mathbf{1}\mathbf{1}^\top - 2D \in \COP_{|V|}$ where $D = (d_{ij})_{i,j \in V}$. Because every $\CAT$ metric space is Ptolemaic \cite[Theorem~1.3]{FLS07}, the Ptolemaic edge-sum invariant
+\begin{equation}
+  \label{eq:kappa-P}
+  \kappa_P(G, w) \;:=\; \max\Bigl\{ \sum_{e \in E} w_e d_e : d \text{ is an admissible Ptolemaic pseudometric on } V \Bigr\}
+\end{equation}
+simultaneously upper-bounds the $\CAT$ graph constant $\kappa(G, w)$ and controls conditional spectral-duality exponents for graph-tensor asymptotic rank \cite{Zho26,Tom26,Bro26a,Bro26b,Bro26c}.
+
+Suppose $w_e = \sum_{C \ni e} c_C$ ($c_C \ge 0$) is a fractional decomposition into simple odd cycles $\mathcal{C}$ of lengths $n_C \ge 5$, with total cycle weight and total edge weight
+\begin{equation}
+  \label{eq:T-and-W}
+  T \;:=\; \sum_{C \in \mathcal{C}} c_C, \qquad W \;:=\; \sum_{C \in \mathcal{C}} n_C c_C.
+\end{equation}
+A subfamily $I \subseteq \mathcal{C}$ is \emph{three-site compatible} if there exists a vertex labeling $\sigma : V(I) \to \{A, B, S\}$ such that each cycle $C \in I$ visits $S$ exactly once and alternates between $A$ and $B$ along its remaining $n_C - 1$ vertices; otherwise $I$ is \emph{incompatible}. Given a fractional packing $\alpha = (\alpha_I)_{I \in \mathcal{I}}$ of incompatible subfamilies ($\alpha_I \ge 0$, $\sum_{I \ni C} \alpha_I \le c_C$ for all $C \in \mathcal{C}$) of total packing weight $\nu := \sum_{I \in \mathcal{I}} \alpha_I$, Lepiarz \cite{Lep26} established that for any \emph{common} odd cycle length $n_C \equiv n \ge 7$ with $0 \le 2\nu \le T$ (and for $n = 5$ in the sparse regime $T \ge 3\nu \ge 0$),
+\begin{equation}
+  \label{eq:common-length-bound}
+  \kappa_P(G, w) \;\le\; (n - 1)T + \frac{(T - \nu)^2}{4\bigl((n - 2)T + \nu\bigr)},
+\end{equation}
+whereas for dense pentagon packings ($n = 5$, $2\nu \le T < 3\nu$) the sharp bound shifts to a piecewise regime reflecting incompatible pentagon pairs $B_2$ of edge sum $8D$. Section~5 of \cite{Lep26} formulated two open problems:
+
+\begin{itemize}
+  \item \textbf{Question~1 (Three-site equality rigidity and integrality of $\nu$):} For common odd length $n \ge 7$ ($0 < 2\nu \le T$) and for $n = 5$ ($T \ge 3\nu > 0$), must every admissible pseudometric attaining equality in \eqref{eq:common-length-bound} collapse (after discarding zero-weight vertices and identifying distance-zero vertices) onto \emph{exactly three sites} $\{A, B, S\}$ with edge-weight profile $\bigl((n - 2)T + \nu,\, T - \nu,\, T - \nu\bigr)$, thereby forcing $\nu \in \Z$ whenever equality holds on a unit-weight cycle decomposition?
+  \item \textbf{Question~2 (Mixed odd cycle lengths $n_C \ge 5$):} When $\mathcal{C}$ combines cycles of different odd lengths $n_C \ge 5$, does every network satisfy the unified functional
+  \begin{equation}
+    \label{eq:Q2}
+    \kappa_P(G, w) \;\le\; Q_2(W, T, \nu) \;:=\; W - T + \frac{(T - \nu)^2}{4(W - 2T + \nu)}\,?
+  \end{equation}
+\end{itemize}
+
+\subsection{Main Results and Reader's Guide}
+\label{subsec:results}
+
+In this paper we resolve Question~1 positively in full, establish Question~2 unconditionally across all mixed odd cycle lengths $n_C \ge 7$ as well as for all incompatible $(C_5, C_m)$ pairs ($m \ge 7$ odd) and all networks on at most five metric sites, and uncover a sharp mixed-pentagon phase transition ($3\nu > T + T_{\ge 7}$) where forced pure-pentagon pairs make $Q_2(W, T, \nu)$ strictly unattainable. Table~\ref{tab:summary} summarizes each regime and its verification tier.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of results across Questions~1 and~2 of Lepiarz \cite{Lep26}.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} @{}}
+\toprule
+\textbf{Problem and Regime} & \textbf{Conclusion} & \textbf{Verification Tier} \\
+\midrule
+Q1: Four-site table $\{A,B,S,X\}$ ($0 < u \le 1$) & Admissible metrically (Ptolemy equality + rank-$3$ SOS), excluded combinatorially & Hand-checkable + Lean~4 (\textup{\texttt{Basic.lean}}, \textup{\texttt{Question1.lean}}) \\
+\addlinespace[2pt]
+Q1: Pentagon triple $B_3$ ($n = 5$, $T = 3\nu$) & Exact $3$ sites via KKT + Ptolemy $\frac{8}{5}x_p x_q \le 0$ & Hand-checkable ($10$ lines) + Lean~4 + Python verifier \\
+\addlinespace[2pt]
+Q1: Common odd $n \ge 9$, $0 < 2\nu \le T$ & Exact $3$ sites $\{A,B,S\}$, profile $((n-2)T+\nu, T-\nu, T-\nu)$, $\nu \in \Z$ & Exact rational Python ($301$ intervals) + Lean~4 Step~2 \\
+\addlinespace[2pt]
+Q1: Heptagons $n = 7$, $0 < 2\nu \le T$ & Exact $3$ sites $\{A,B,S\}$, $\nu \in \Z$ on unit decompositions & Exact rational Python ($600$ expanded intervals) + Lean~4 Step~2 \\
+\addlinespace[2pt]
+Q1: Pentagons $n = 5$, $T > 3\nu > 0$ & Exact $3$ sites $\{A,B,S\}$, $\nu \in \Z$ on unit decompositions & Exact rational Farkas dual audit ($13{,}430$ leaves) + Lean~4 Step~2 \\
+\addlinespace[2pt]
+Q2: Mixed odd lengths $n_C \ge 7$, all $0 \le 2\nu \le T$ & $\kappa_P(G, w) \le Q_2(W, T, \nu)$ holds unconditionally (Theorem~\ref{thm:q2-ge7}) & Lean~4 reduction + exact rational Python ($1{,}005$ intervals + $[15,\infty)$) \\
+\addlinespace[2pt]
+Q2: Incompatible $(C_5, C_7)$ ($8$ classes) and $(C_5, C_m)$ & $\max \kappa_P(C_5 \cup C_m) = Q_2(m+5, 2, 1)$; $\frac{361}{36}$ at $m = 7$ (Theorem~\ref{thm:c5-cm}) & Exhaustive $8$-class Farkas certificates + Lean~4 Pair~\#2 \\
+\addlinespace[2pt]
+Q2: Mixed $n_C \ge 5$ with $\nu = 0$ or $\le 5$ sites & $\kappa_P(G, w) \le Q_2(W, T, \nu)$ holds unconditionally (Proposition~\ref{prop:q2-5site}) & Analytic reduction (\cite{Lep26} Paper~II \& Supplement~A) \\
+\addlinespace[2pt]
+Q2: Pentagon phase transition $3\nu > T + T_{\ge 7}$ and $B_2 \sqcup C_N$ & $Q_2$ holds on tested instances but is strictly slack: $\kappa_P(B_2 \sqcup C_N) = N + 7 + \frac{1}{4(N+6)} < Q_2$ & Hand-checkable + Lean~4 (\textup{\texttt{Question2.lean}}) + Python \\
+\addlinespace[2pt]
+Q2: General $\ge 6$-site multi-subfamily $T_5 > 0, \nu > 0$ & Open beyond $\le 5$ sites and single $(C_5, C_m)$ pairs (no counterexample in $6$--$8$ sites) & Explicit open boundary (Remark~\ref{rem:open-boundary}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Checkability and Organization.}
+Sections~\ref{sec:prelim}, \ref{subsec:q2-algebra}, \ref{subsec:phase-transition}, \ref{subsec:b3-rigidity}, and~\ref{subsec:step2-rigidity} are completely self-contained and hand-checkable. Section~\ref{sec:prelim} constructs the four-site metric extension $\{A, B, S, X\}$ (Proposition~\ref{prop:four-site}) showing why three-site equality rigidity is a genuinely graph-combinatorial phenomenon rather than a property of the three-site metric table alone. Section~\ref{sec:q2-ge7} proves Question~2 for all mixed odd lengths $n_C \ge 7$ by introducing a single global mixed scale $L = (W - 2T + \nu)/(T - \nu)$ under which diameter cancels identically across heterogeneous lengths, while certifying the single new two-interior-$Q$ local configuration in exact rational arithmetic. Section~\ref{sec:c5-mixing} classifies all eight incompatible $(C_5, C_7)$ isomorphism classes (explaining why dropping Ptolemy produces a $\frac{241}{24} = 10.0416\overline{6}$ relaxation gap) and proves the mixed-pentagon forced-pair phase transition. Section~\ref{sec:q1-rigidity} establishes Question~1 across all regimes via a two-step zero-excess cycle forcing and monochromatic Ptolemy exclusion argument. Section~\ref{sec:verification} documents the standalone zero-float Python verifier and zero-import Lean~4 (\textup{\texttt{v4.37.1}}) formalization.
+
+\section{Preliminaries and the Admissible Four-Site Extension}
+\label{sec:prelim}
+
+Throughout, for an admissible Ptolemaic pseudometric $d$ of positive maximum edge/pair diameter $D := \max_{i,j \in V} d_{ij} \in (0, 1]$, we follow Lepiarz's parameterization \cite{Lep26} by setting $D = 1 - s^2$ with $s \in [0, 1)$ and $H := \frac{s}{1 - s}$. For any cycle $C = (v_0, v_1, \dots, v_{n_C - 1})$, write $Y(C) := \sum_{r = 0}^{n_C - 1} d(v_r, v_{r+1})$ (indices modulo $n_C$) for its perimeter and
+\begin{equation}
+  \label{eq:excess}
+  e_C \;:=\; \frac{Y(C)}{D} - (n_C - 1)
+\end{equation}
+for its diameter-normalized excess above the bipartite ceiling $(n_C - 1)D$.
+
+\begin{proposition}[Three-site extremal table]
+\label{prop:three-site}
+For every $u \in [0, 1]$, the three-site distance table on $\{A, B, S\}$ given by
+\begin{equation}
+  \label{eq:three-site-table}
+  d(A, B) = 1 - u^2, \qquad d(A, S) = d(B, S) = \frac{1 + u}{2}
+\end{equation}
+is an admissible Ptolemaic pseudometric satisfying the two-square sum-of-squares copositivity identity
+\begin{equation}
+  \label{eq:three-site-sos}
+  (w_A + w_B + w_S)^2 - 4\sum_{\alpha < \beta} w_\alpha w_\beta d(\alpha, \beta)
+  \;=\; \bigl(w_S - u(w_A + w_B)\bigr)^2 + (1 - u^2)(w_A - w_B)^2 \;\ge\; 0.
+\end{equation}
+If $(G, w)$ assigns edge weights $(W_{AB}, W_{AS}, W_{BS})$ to $\{AB, AS, BS\}$ with $W_{AS} = W_{BS}$ and $0 \le W_{AS} \le 2 W_{AB} > 0$, optimizing over $u \in [0, 1]$ attains its unique maximum at $u^* = \frac{W_{AS}}{2 W_{AB}}$, yielding edge sum $W_{AB} + W_{AS} + \frac{W_{AS}^2}{4 W_{AB}}$.
+\end{proposition}
+
+\begin{proof}
+Expanding the right-hand side of \eqref{eq:three-site-sos} gives $w_S^2 - 2u w_S(w_A + w_B) + u^2(w_A + w_B)^2 + (1 - u^2)(w_A - w_B)^2 = (w_A + w_B + w_S)^2 - 4(1 - u^2)w_A w_B - 2(1 + u)(w_A + w_B)w_S$, matching the left-hand side identically (formalized as \textup{\texttt{threeSite\_mass\_sos\_identity}}). On three sites, Ptolemy's inequality reduces to the triangle inequality: $d(A, B) = 1 - u^2 \le 1 + u = d(A, S) + d(B, S)$ and $d(A, S) \le d(A, B) + d(B, S)$ since $(1 - u)(1 + 2u) \ge 0$ on $[0, 1]$. Finally, $W_{AB}(1 - u^2) + 2 W_{AS}\frac{1+u}{2} = W_{AB} + W_{AS} + W_{AS} u - W_{AB} u^2$ is maximized at $u^* = \frac{W_{AS}}{2 W_{AB}} \in [0, 1]$.
+\end{proof}
+
+A natural first attempt at Question~1 is to ask whether $\{A, B, S\}$ is already maximal as an abstract metric space---that is, whether \emph{no} distinct fourth point $X$ can be adjoined to $\{A, B, S\}$ at $0 < u < 1$ without violating either Ptolemy's inequality or Zhou's copositive constraint \eqref{eq:copositive}. Our next proposition shows that such a purely metric argument \emph{fails}: $\{A, B, S\}$ embeds isometrically into a non-degenerate four-site admissible table $\{A, B, S, X\}$.
+
+\begin{proposition}[Admissible four-site metric extension]
+\label{prop:four-site}
+For every $u \in (0, 1]$, extend the three-site table \eqref{eq:three-site-table} to four sites $\{A, B, S, X\}$ by setting
+\begin{equation}
+  \label{eq:four-site-table}
+  d(A, X) = d(B, X) = \frac{1 - u^2}{2}, \qquad d(S, X) = \frac{1 + u}{2}.
+\end{equation}
+Then $X$ lies at strictly positive distance from $A, B,$ and $S$ whenever $0 < u < 1$, satisfies Ptolemy's inequality \emph{with equality} on $(A, B, S, X)$,
+\begin{equation}
+  \label{eq:four-site-ptolemy}
+  d(A, B)\, d(S, X) \;=\; \frac{(1 - u^2)(1 + u)}{2} \;=\; d(A, S)\, d(B, X) + d(B, S)\, d(A, X),
+\end{equation}
+and satisfies Zhou's continuous copositive normalization \eqref{eq:copositive} via the exact rank-three sum-of-squares decomposition
+\begin{align}
+  \label{eq:four-site-sos}
+  (w_A + w_B + w_S + w_X)^2 - 4\sum_{\alpha < \beta} w_\alpha w_\beta d(\alpha, \beta)
+  &\;=\; \bigl(w_S - u(w_A + w_B + w_X)\bigr)^2 \nonumber\\
+  &\qquad +\; (1 - u^2)(w_B - w_A)^2 + (1 - u^2) w_X^2 \;\ge\; 0.
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Geometrically, $X$ is the metric midpoint of segment $AB$ ($d(A, X) + d(X, B) = 1 - u^2 = d(A, B)$) shifted orthogonally relative to $S$ so that \eqref{eq:four-site-ptolemy} holds with equality: each right-hand product equals $\frac{1+u}{2}\cdot \frac{1-u^2}{2} = \frac{(1-u^2)(1+u)}{4}$, summing to $d(A, B)\, d(S, X)$. Every remaining quadruple has two repeated sites and reduces to the triangle inequalities $\frac{1-u^2}{2} + \frac{1+u}{2} \ge \frac{1+u}{2}$ and $\frac{1+u}{2} + \frac{1+u}{2} = 1 + u \ge 1 - u^2$. Expanding the three squares on the right-hand side of \eqref{eq:four-site-sos} gives the left-hand side identically; both \eqref{eq:four-site-ptolemy} and \eqref{eq:four-site-sos} are machine-checked over $\Q$ in Lean~4 as \textup{\texttt{fourSiteExtension\_ptolemy\_equality}}, \textup{\texttt{fourSiteExtension\_mass\_sos\_identity}}, and \textup{\texttt{fourSiteExtension\_isAdmissible}}.
+\end{proof}
+
+Proposition~\ref{prop:four-site} isolates why Question~1 requires combinatorial cycle-packing structure: any odd cycle visiting $X$ loses the $+H D$ apex bonus of $S$, and even a zero-excess cycle $(A, B, \dots, A, B, X)$ can attain perimeter $(n - 1)D$ only if $X$ is unshared with the remaining cycles of its packed subfamily $I$, in which case recoloring $X \mapsto S$ renders $I$ compatible (Section~\ref{subsec:step2-rigidity}).
+
+\section{Question 2: Unconditional Proof for Mixed Odd Lengths \texorpdfstring{$n_C \ge 7$}{n\_C >= 7}}
+\label{sec:q2-ge7}
+
+We first prove Question~2 unconditionally whenever all cycles have odd lengths $n_C \ge 7$.
+
+\begin{theorem}[Question~2 for mixed odd cycle lengths $n_C \ge 7$]
+\label{thm:q2-ge7}
+Let $(G, w)$ admit a fractional cycle decomposition $w_e = \sum_{C \ni e} c_C$ ($c_C \ge 0$) into simple odd cycles $\mathcal{C}$ of possibly different odd lengths $n_C \ge 7$, with $T = \sum_{C \in \mathcal{C}} c_C > 0$ and $W = \sum_{C \in \mathcal{C}} n_C c_C \ge 7T$. For every fractional packing $\alpha$ of incompatible subfamilies of total weight $\nu = \sum_{I \in \mathcal{I}} \alpha_I$ satisfying $0 \le 2\nu \le T$,
+\begin{equation}
+  \label{eq:thm-q2-ge7}
+  \kappa_P(G, w) \;\le\; Q_2(W, T, \nu) \;=\; W - T + \frac{(T - \nu)^2}{4(W - 2T + \nu)}.
+\end{equation}
+\end{theorem}
+
+\subsection{Global Mixed Scale, Diameter Cancellation, and Length-Barrier Removal}
+\label{subsec:q2-algebra}
+
+When $\nu = 0$, treating every cycle $C \in \mathcal{C}$ as a singleton odd-cycle packing of total weight $b = T$ (noting $W > 3T$ since $n_C \ge 5$) in Lepiarz's unrestricted-length odd-cycle theorem \cite[Paper~II, Theorem~1]{Lep26} yields $\kappa_P(G, w) \le W - T + \frac{T^2}{4(W - 2T)} = Q_2(W, T, 0)$ immediately (valid even for mixed $n_C \ge 5$).
+
+Assume henceforth $0 < 2\nu \le T$, so $T - \nu \ge \frac{T}{2} > 0$, and fix an admissible Ptolemaic pseudometric $d$ of maximum diameter $D = 1 - s^2 \in (0, 1]$. Define the average cycle excess parameter $\bar{x}$ and the \emph{single global mixed scale} $L$ by
+\begin{equation}
+  \label{eq:L-and-xbar}
+  \bar{x} \;:=\; \frac{W - 2T}{T} \;\ge\; 5,
+  \qquad
+  L \;:=\; \frac{W - 2T + \nu}{T - \nu} \;=\; \frac{\bar{x} T + \nu}{T - \nu} \;>\; 5.
+\end{equation}
+Since $2\nu \le T$, we have $\nu \le T - \nu$ and therefore $L = \frac{\bar{x} T}{T - \nu} + \frac{\nu}{T - \nu} \le 2\bar{x} + 1$, i.e., $\bar{x} \ge \max\bigl(5,\, \frac{L - 1}{2}\bigr)$. Define the per-cycle target bonus and cycle deficit relative to $L$:
+\begin{equation}
+  \label{eq:ML-and-deficit}
+  M_L(s) \;:=\; \frac{(L + 1)s^2 + \frac{1}{4L}}{D},
+  \qquad
+  d_C \;:=\; M_L(s) - e_C \;=\; M_L(s) - \Bigl(\frac{Y(C)}{D} - (n_C - 1)\Bigr).
+\end{equation}
+
+\begin{lemma}[Exact mixed-length diameter cancellation]
+\label{lem:diam-cancel}
+For arbitrary mixed cycle lengths and weights with $T \ne \nu$ and $W - 2T + \nu \ne 0$, the diameter $D = 1 - s^2$ cancels identically from the target upper bound:
+\begin{equation}
+  \label{eq:diam-cancel}
+  (W - T)D + (T - \nu) D M_L(s) \;=\; W - T + \frac{(T - \nu)^2}{4(W - 2T + \nu)} \;=\; Q_2(W, T, \nu).
+\end{equation}
+Consequently, writing $\sum_{C \in \mathcal{C}} c_C Y(C) + D \sum_{C \in \mathcal{C}} c_C d_C = (W - T)D + T D M_L(s)$, any lower bound $\sum_{C \in \mathcal{C}} c_C d_C \ge \nu M_L(s)$ implies $\sum_{C \in \mathcal{C}} c_C Y(C) \le Q_2(W, T, \nu)$.
+\end{lemma}
+
+\begin{proof}
+From \eqref{eq:L-and-xbar}, $(T - \nu)(L + 1) = (W - 2T + \nu) + (T - \nu) = W - T$ regardless of how $W = \sum_C n_C c_C$ is distributed across individual cycle lengths. Substituting $D M_L(s) = (L + 1)(1 - D) + \frac{1}{4L}$ gives
+\[
+\begin{aligned}
+  (W - T)D + (T - \nu)\Bigl((L + 1)(1 - D) + \frac{1}{4L}\Bigr)
+  &\;=\; (W - T)D + (W - T)(1 - D) + \frac{(T - \nu)^2}{4(W - 2T + \nu)} \\
+  &\;=\; Q_2(W, T, \nu),
+\end{aligned}
+\]
+formalized over $\Q$ in Lean~4 as \nolinkurl{q2_diameter_cancellation} and \nolinkurl{q2_bound_from_weighted_deficit}.
+\end{proof}
+
+In Lepiarz's common-length proof \cite[Supplement~D]{Lep26}, nonnegativity of the cycle deficits $d_C \ge 0$ invoked an inequality requiring $L \ge \frac{n_C - 1}{2}$, which breaks down as soon as a long odd cycle (say $C_{21}$) is mixed with dominant heptagons ($L \approx 6$). The following lemma removes this upper-length barrier completely.
+
+\begin{lemma}[Length-independent small-diameter exclusion and deficit nonnegativity]
+\label{lem:length-barrier}
+Assume $n_C \ge 7$ for all $C \in \mathcal{C}$ (so $W \ge 7T$) and $\sum_{C \in \mathcal{C}} c_C Y(C) > Q_2(W, T, \nu)$. Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $0 \le s \le \frac{1}{4}$ (so $D \ge \frac{15}{16}$ and $H = \frac{s}{1 - s} \le \frac{1}{3}$);
+  \item Every cycle $C \in \mathcal{C}$, regardless of how large $n_C$ is relative to $L$, obeys $e_C \le \frac{s}{1 - s} \le M_L(s)$, hence $d_C \ge 0$;
+  \item The parameter $s$ satisfies the strict quadratic window
+  \begin{equation}
+    \label{eq:s-window}
+    s - \bar{x} s^2 \;>\; \frac{\bar{x} + 1}{4 L (L + 1)},
+  \end{equation}
+  which enforces $H \le \frac{24}{100}$ throughout $5 < L \le 15.05$ and $s < \frac{1}{7}$ for all $L \ge 15$. Moreover, on $5 < L < 8$, $\frac{T}{\nu} = 1 + \frac{\bar{x} + 1}{L - \bar{x}} \ge 1 + \frac{6}{L - 5}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), Lepiarz's small-diameter perimeter bound \cite[Paper~II, Lemma~\textup{\texttt{len:Ek}}]{Lep26} shows that whenever $s > \frac{1}{4}$ ($s(1 - s) > \frac{3}{16}$ for $s < \frac{3}{4}$, and $D < \frac{7}{16}$ beyond), every odd cycle of length $n_C \ge 5$ obeys $Y(C) \le (n_C - 1) + \frac{6 - n_C}{16}$. Summing against $c_C \ge 0$ with $W \ge 7T$ yields
+\[
+  \sum_{C \in \mathcal{C}} c_C Y(C) \;\le\; W - T - \frac{W - 6T}{16} \;\le\; W - T - \frac{T}{16} \;<\; W - T \;\le\; Q_2(W, T, \nu),
+\]
+contradicting $\sum_C c_C Y(C) > Q_2(W, T, \nu)$ (formalized as \textup{\texttt{q2\_small\_diameter\_quarter\_exclusion}}). Thus $0 \le s \le \frac{1}{4}$.
+
+For (ii), on $0 \le s \le \frac{1}{4}$ the unrestricted-length large-diameter bound \cite[Paper~II, Proposition~\textup{\texttt{dia:high}}]{Lep26} gives $e_C \le \frac{s}{1 - s}$ for \emph{every} odd length $n_C \ge 5$ with no upper restriction on $n_C$. Meanwhile,
+\[
+  D M_L(s) - D \frac{s}{1 - s} \;=\; (L + 1)s^2 + \frac{1}{4L} - s(1 + s) \;=\; L s^2 - s + \frac{1}{4L} \;=\; \Bigl(\sqrt{L}\, s - \frac{1}{2\sqrt{L}}\Bigr)^2 \;\ge\; 0,
+\]
+so $e_C \le \frac{s}{1 - s} \le M_L(s)$ and $d_C = M_L(s) - e_C \ge 0$ for every $C \in \mathcal{C}$.
+
+For (iii), substituting $Y(C) \le D\bigl(n_C - 1 + \frac{s}{1 - s}\bigr)$ into $\sum_C c_C Y(C) > Q_2(W, T, \nu)$ and dividing by $T$ gives $(1 - s^2)\bar{x} + (1 - s^2) + s(1 + s) > \bar{x} + 1 + \frac{(T - \nu)^2}{4 T (W - 2T + \nu)} = \bar{x} + 1 + \frac{\bar{x} + 1}{4L(L + 1)}$, which rearranges directly to \eqref{eq:s-window}. Since $\bar{x} \ge \max(5, \frac{L - 1}{2})$, $s < \frac{1}{\bar{x}} \le \frac{2}{L - 1} \le \frac{1}{7}$ for $L \ge 15$, and solving the quadratic \eqref{eq:s-window} at $\bar{x} \ge 5$ gives $H = \frac{s}{1 - s} \le \frac{24}{100}$ across $5 < L \le 15.05$. Finally, $L(T - \nu) = \bar{x} T + \nu$ implies $(L - \bar{x})\nu = (L - \bar{x})T - (\bar{x} + 1)\nu$, so $\frac{T}{\nu} = 1 + \frac{\bar{x} + 1}{L - \bar{x}}$, which is decreasing in $\bar{x} \in [5, L)$ and hence $\ge 1 + \frac{6}{L - 5}$ on $5 < L < 8$.
+\end{proof}
+
+\subsection{Closing the Mixed Two-Interior-\texorpdfstring{$Q$}{Q} Local Configuration}
+\label{subsec:q2-two-mid}
+
+With $d_C \ge 0$ and Lemma~\ref{lem:length-barrier} in place, we examine how an incompatible subfamily $I \subseteq \mathcal{C}$ of mixed odd lengths $n_C \ge 7$ behaves under Lepiarz's shifted-deficit framework \cite[Supplement~D]{Lep26}: if there exists a shift $\Pi \ge 0$ such that every cycle $C \in \mathcal{C}$ satisfies $d_C \ge \Pi$ (used only when $\Pi > 0$, on $5 < L < 8$ where $\frac{T}{\nu} \ge 1 + \frac{6}{L - 5}$) and every incompatible subfamily $I$ satisfies
+\begin{equation}
+  \label{eq:subfamily-deficit}
+  \sum_{C \in I} (d_C - \Pi) \;\ge\; M_L(s) - \frac{T}{\nu}\Pi,
+\end{equation}
+then summing \eqref{eq:subfamily-deficit} against $\alpha_I$ and $d_C \ge \Pi$ against the unpacked residual $q_C := c_C - \sum_{I \ni C} \alpha_I \ge 0$ yields $\sum_C c_C d_C \ge \nu M_L(s)$, proving \eqref{eq:thm-q2-ge7} by Lemma~\ref{lem:diam-cancel}.
+
+\begin{lemma}[Exact rational certification of mixed $n_C \ge 7$ local deficits]
+\label{lem:two-mid}
+Let $I$ be an incompatible subfamily of odd cycles with lengths $n_C \ge 7$. Relative to the homogeneous heptagon case $n_C \equiv 7$, every local path-blocking configuration on the $\{P, Q, S\}$ partition of $I$ satisfies identical or stronger per-cycle edge-loss inequalities \emph{except} for one new configuration: a length-$1$ monochromatic path on $B$ ($|F| = 2$) whose two blocked endpoints $f, g$ both lie on a single cycle $C \in I$ of length $n_C \ge 9$ at two \emph{distinct interior $Q$-side positions} (impossible on $C_7$, which possesses only one interior $Q$-position). In that configuration:
+\begin{enumerate}[label=(\roman*)]
+  \item Because $n_C \ge 9$ has at least six inner alternating edges, the inner edge losses at $f$ and $g$ act on disjoint edge pairs ($\gamma = 2$), while both outer $S$-adjacent edges at $J_c, J_d$ remain unblocked and contribute their full excess penalties;
+  \item Whenever $\ell_i \le \frac{1}{3}$ at either interior $Q$-vertex, the piecewise linear-quadratic loss tightens to $\xi_i \le E \ell_i$.
+\end{enumerate}
+Across a uniform partition of $[5, 15.05]$ into $1{,}005$ rational intervals of width $\frac{1}{100}$ together with the asymptotic regime $L \ge 15$ ($s \le \frac{1}{7}$), exact rational linear-programming dual certificates confirm \eqref{eq:subfamily-deficit} for all three local configurations (short paths, long paths, and the new two-interior-$Q$ configuration).
+\end{lemma}
+
+\begin{proof}
+Increasing a cycle's length from $7$ to $2k + 1 \ge 9$ adds $2(k - 3)$ alternating $(P, Q)$ edges, each of diameter-normalized length at most $1$, which can only increase the cycle's deficit $d_C = M_L(s) - \bigl(\frac{Y(C)}{D} - (n_C - 1)\bigr)$ when the blocked endpoint pattern is unchanged. The sole topological novelty for $n_C \ge 9$ is that the $Q$-shore of $C \setminus \{S\}$ has $k - 1 \ge 3$ vertices, of which $k - 2 \ge 2$ are non-adjacent to $S$ (interior $Q$-positions). When $|F| = 2$ places both $f$ and $g$ at distinct interior $Q$-vertices $v_{2a}, v_{2b}$ ($2 \le 2a < 2b \le 2k - 2$), the four incident inner edges $(v_{2a-1}, v_{2a}), (v_{2a}, v_{2a+1}), (v_{2b-1}, v_{2b}), (v_{2b}, v_{2b+1})$ can share at most one vertex on the $P$-shore and never overlap as edges, giving $\gamma = 2$ disjoint inner deficit contributions alongside the untouched $S$-incident edges $(v_{2k}, v_0)$ and $(v_0, v_1)$. The standalone zero-float verifier (\textup{\texttt{check\_two\_mid\_interval}} in \textup{\texttt{verify\_ptolemaic\_cycle\_packings.py}}) verifies exact rational dual feasibility on every one of the $1{,}005$ subintervals covering $L \in [5, 15.05]$, while for $L \ge 15$ ($s \le \frac{1}{7}$) the explicit rational formulas for $L \ge 15$ pass identically. Combining Lemmas~\ref{lem:diam-cancel}--\ref{lem:two-mid} completes the proof of Theorem~\ref{thm:q2-ge7}.
+\end{proof}
+
+\section{Incompatible \texorpdfstring{$(C_5, C_m)$}{(C\_5, C\_m)} Pairs and the Mixed-Pentagon Phase Transition}
+\label{sec:c5-mixing}
+
+We now turn to networks that mix pentagons ($n_C = 5$) with longer odd cycles ($n_C \ge 7$).
+
+\subsection{Complete Classification of Incompatible \texorpdfstring{$(C_5, C_7)$}{(C\_5, C\_7)} Pairs}
+\label{subsec:c5-c7}
+
+Observe first that any edge-disjoint pair $(C_5, C_m)$ ($m \ge 5$ odd) sharing at most three vertices is three-site compatible: three shared vertices partition both odd cycles into three segments, so an odd number of shared segment pairs have matching length parities, and placing $S$ at the shared vertex opposite a matching-parity segment pair yields a valid $\{A, B, S\}$-labeling. An edge-disjoint incompatible $(C_5, C_7)$ pair must therefore share either four vertices ($|V| = 8$) or five vertices ($|V| = 7$).
+
+\begin{theorem}[Classification of incompatible $(C_5, C_7)$ and $(C_5, C_m)$ pairs]
+\label{thm:c5-cm}
+Up to graph isomorphism, there exist \emph{exactly eight} edge-disjoint three-site-incompatible $(C_5, C_7)$ pairs, listed in Table~\ref{tab:c5c7} with $C_1 = (0, 1, 2, 3, 4)$. Every pair satisfies $\kappa_P(C_1 \cup C_2) \le \frac{361}{36} = 10 + \frac{1}{36} = Q_2(12, 2, 1)$, attained on Classes~\#2 and~\#3 by the three-site profile $(9, 1, 1)$ at $u = \frac{1}{18}$. More generally, for every odd $m \ge 7$ and every incompatible pair $(C_5, C_m)$,
+\begin{equation}
+  \label{eq:c5-cm-bound}
+  \kappa_P(C_5 \cup C_m) \;\le\; m + 3 + \frac{1}{4(m + 2)} \;=\; Q_2(m + 5, 2, 1),
+\end{equation}
+with equality on the $(m + 3)$-vertex subdivision of Classes~\#2 and~\#3.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{All eight non-isomorphic edge-disjoint incompatible $(C_5, C_7)$ pairs ($C_1 = (0, 1, 2, 3, 4)$).}
+\label{tab:c5c7}
+\footnotesize
+\begin{tabular}{@{} c c l c >{\raggedright\arraybackslash}p{0.41\textwidth} @{}}
+\toprule
+\textbf{Class} & $|V|$ & \textbf{Heptagon $C_2$} & $\kappa_P(C_1 \cup C_2)$ & \textbf{Exact Rational Farkas Dual Certificate} \\
+\midrule
+\#0 & $8$ & $(0, 2, 4, 1, 5, 6, 7)$ & $10$ & $10$ ($18$ dual terms; valid for all $D \le 1$) \\
+\#1 & $8$ & $(0, 2, 4, 5, 3, 6, 7)$ & $10$ & $10$ ($24$ dual terms; valid for all $D \le 1$) \\
+\#2 & $8$ & $(0, 2, 5, 1, 3, 6, 7)$ & $361/36$ & $\frac{169}{24} + 3D$ ($18$ terms; $\le \frac{298001}{30000} < \frac{361}{36}$ for $s \ge \frac{19}{100}$) \\
+\#3 & $8$ & $(0, 2, 5, 1, 6, 4, 7)$ & $361/36$ & $\frac{169}{24} + 3D$ ($21$ terms; $\le \frac{298001}{30000} < \frac{361}{36}$ for $s \ge \frac{19}{100}$) \\
+\#4 & $8$ & $(0, 2, 5, 3, 6, 4, 7)$ & $9$ & $9$ ($7$ dual terms; valid for all $D \le 1$) \\
+\#5 & $7$ & $(0, 2, 4, 1, 3, 5, 6)$ & $\le 17/2$ & $17/2$ ($10$ dual terms; valid for all $D \le 1$) \\
+\#6 & $7$ & $(0, 2, 4, 1, 5, 3, 6)$ & $10$ & $10$ ($16$ dual terms; valid for all $D \le 1$) \\
+\#7 & $7$ & $(0, 2, 4, 5, 3, 1, 6)$ & $9$ & $9$ ($18$ dual terms; valid for all $D \le 1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Canonical graph-isomorphism enumeration over all simple $7$-cycles edge-disjoint from $C_1 = (0, 1, 2, 3, 4)$ on $7$ or $8$ vertices, filtering out subfamilies admitting one of the $3^{|V|}$ labelings into $\{A, B, S\}$, yields exactly the eight classes in Table~\ref{tab:c5c7}. On Classes~\#0, \#1, \#4, \#5, \#6, and~\#7, explicit nonnegative linear combinations of triangle inequalities, diameter caps $d_{ij} \le 1$, and a single integer mass vector $u \in \Z_{\ge 0}^{|V|}$ in \eqref{eq:copositive} prove $\kappa_P(C_1 \cup C_2) \le 10 < \frac{361}{36}$.
+
+On Class~\#2 (and analogously Class~\#3), adding nine triangle inequalities ($t_1, \dots, t_9$), diameter caps of total weight $3$ ($d_{ij} \le D$), and weight $\frac{1}{24}$ times the mass inequality \eqref{eq:copositive} at $m = (2, 2, 2, 2, 1, 2, 1, 1)$ ($\sum_i m_i = 13$, $13^2 = 169$) proves for \emph{every} copositive pseudometric of diameter $D$ (even \emph{without} Ptolemy's inequality):
+\begin{equation}
+  \label{eq:pair2-farkas}
+  Y(C_1) + Y(C_2) \;\le\; \frac{169}{24} + 3 D,
+\end{equation}
+formalized in Lean~4 as \textup{\texttt{c5c7\_pair2\_farkas\_upper\_bound}}. (Notice that at $D = 1$, \eqref{eq:pair2-farkas} evaluates to $\frac{241}{24} = 10.0416\overline{6}$, explaining why dropping Ptolemy's inequality---or testing copositivity only on a coarse simplex grid---produces an apparent overshoot above $\frac{361}{36} = 10.02\overline{7}$.) Whenever $s \ge \frac{19}{100}$, we have $D = 1 - s^2 \le \frac{9639}{10000}$ and \eqref{eq:pair2-farkas} gives $Y(C_1) + Y(C_2) \le \frac{298001}{30000} < \frac{361}{36}$ (\textup{\texttt{c5c7\_pair2\_strict\_below\_at\_small\_diameter}}). For the remaining large-diameter window $0 < s \le \frac{19}{100}$ ($H \le \frac{19}{81} < \frac{24}{100}$), evaluating the shifted-deficit LP at $L = \frac{12 - 4 + 1}{2 - 1} = 9$ passes directly in exact rational arithmetic (and for general odd $m \ge 7$ at $L = m + 2 \ge 9$, cutting out the $m - 5$ extra alternating chords reduces $s \ge \frac{19}{100}$ to Class~\#2/\#3 while $0 < s \le \frac{19}{100}$ is covered by Lemma~\ref{lem:two-mid} since $C_5$ has no interior $Q$-positions). Attainment of $\frac{361}{36}$ on Class~\#2 via $0, 3, 5 \mapsto A$, $6 \mapsto S$, $1, 2, 4, 7 \mapsto B$ at $u = \frac{1}{18}$ is machine-checked as \textup{\texttt{c5c7\_pair2\_attains\_361\_36}}.
+\end{proof}
+
+\begin{proposition}[Mixed odd lengths $n_C \ge 5$ on at most five metric sites]
+\label{prop:q2-5site}
+For arbitrary mixed odd cycle lengths $n_C \ge 5$ and $0 \le 2\nu \le T$, the inequality $\sum_{e \in E} w_e d_e \le Q_2(W, T, \nu)$ holds for every admissible Ptolemaic pseudometric supported on at most five sites (and across arbitrary sites when $\nu = 0$).
+\end{proposition}
+
+\begin{proof}
+The $\nu = 0$ case was noted in Section~\ref{subsec:q2-algebra}. For at most five metric sites, Lepiarz's five-site collapse theorem \cite[Supplement~A, Theorem~4]{Lep26} applies to arbitrary graphs and edge weights without assuming equal cycle lengths, establishing $L_5(G, w) = L_3(G, w)$. On three sites $\{A, B, S\}$, every cycle $C$ either visits $S$ at least once (contributing at most $(n_C - 2)d(A, B) + 2 d(A, S)$) or avoids $S$ and has at least one zero-distance monochromatic edge (contributing at most $(n_C - 1)d(A, B)$), while every incompatible subfamily $I$ must contain at least one cycle missing $S$ or losing an edge on $\{A, B\}$. Hence the three-site profile has $W_{AS} = W_{BS} \le T - \nu$ and $W_{AB} + W_{AS} \le W - T$, maximizing by Proposition~\ref{prop:three-site} to at most $Q_2(W, T, \nu)$.
+\end{proof}
+
+\subsection{The Mixed-Pentagon Phase Transition \texorpdfstring{($3\nu > T + T_{\ge 7}$)}{(3 nu > T + T\_>=7)} and \texorpdfstring{$B_2 \sqcup C_N$}{B\_2 + C\_N}}
+\label{subsec:phase-transition}
+
+Although a single mixed pair $(C_5, C_7)$ attains $Q_2(12, 2, 1) = \frac{361}{36}$, any incompatible \emph{pure-pentagon} pair $B_2$ (such as $C_1 = (0, 1, 2, 3, 4)$, $C_2 = (1, 3, 0, 2, 5)$ on six vertices) satisfies $Y(C_1) + Y(C_2) \le 8 D = 8(1 - s^2)$ \cite[Paper~III]{Lep26}, losing \emph{both} $S$-apices rather than just one. Mixing pentagons with long cycles triggers a sharp structural transition whenever the packing weight $\nu$ forces positive pure-pentagon pair weight.
+
+\begin{theorem}[Forced pure-pentagon pairs and strict slackness of $Q_2$]
+\label{thm:phase-transition}
+Let $\mathcal{C} = \mathcal{C}_5 \sqcup \mathcal{C}_{\ge 7}$ have pentagon weight $T_5 := \sum_{C \in \mathcal{C}_5} c_C$, long-cycle weight $T_{\ge 7} := \sum_{C \in \mathcal{C}_{\ge 7}} c_C$, $T = T_5 + T_{\ge 7}$, and packing weight $\nu = p + r + b + a$, decomposed into pure-pentagon pairs ($p$), subfamilies using at least three pentagons ($r$), mixed subfamilies using at least one pentagon and at least one cycle from $\mathcal{C}_{\ge 7}$ ($b$), and subfamilies contained in $\mathcal{C}_{\ge 7}$ ($a$). Then:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Forced pure-pentagon pair floor:} The packing capacities force
+  \begin{equation}
+    \label{eq:forced-p}
+    p \;\ge\; \max\bigl(0,\, 3\nu - T - T_{\ge 7}\bigr),
+  \end{equation}
+  recovering Lepiarz's pure-pentagon transition $3\nu - T > 0$ when $T_{\ge 7} = 0$. Whenever $3\nu > T + T_{\ge 7}$, every three-site assignment has $W_{AS} \le T - \nu - p \le 2(T - 2\nu) + T_{\ge 7} < T - \nu$, so $Q_2(W, T, \nu)$ cannot be attained on three sites.
+  \item \textbf{Exact value on $B_2 \sqcup C_N$ ($N \ge 7$ odd):} On the disjoint (or $1$-vertex-joined) union of an incompatible pentagon pair $B_2$ and an odd cycle $C_N$ ($T = 3$, $\nu = 1$, $W = N + 10$),
+  \begin{equation}
+    \label{eq:b2-cN}
+    \kappa_P(B_2 \sqcup C_N) \;=\; N + 7 + \frac{1}{4(N + 6)} \;<\; N + 7 + \frac{1}{N + 5} \;=\; Q_2(N + 10, 3, 1).
+  \end{equation}
+  In particular, at $N = 7$, $\kappa_P(B_2 \sqcup C_7) = \frac{729}{52} < \frac{169}{12} = Q_2(17, 3, 1)$, and on the four-cycle network $G_4 := B_2 \sqcup (C_5 \cup C_7)$ ($T_5 = 3, T_{\ge 7} = 1, T = 4, \nu = 2, W = 22$, where $3\nu - T - T_{\ge 7} = 1 > 0$), $\kappa_P(G_4) = \frac{1225}{68} < \frac{289}{16} = Q_2(22, 4, 2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), pentagon capacity gives $2p + 3r + b \le T_5$ and long-cycle capacity gives $b + 2a \le T_{\ge 7}$ (since every incompatible subfamily in $\mathcal{C}_{\ge 7}$ contains at least two cycles). Adding the first inequality to twice the second gives $2p + 3r + 3b + 4a \le T_5 + 2 T_{\ge 7} = T + T_{\ge 7}$. Subtracting this from $3\nu = 3p + 3r + 3b + 3a$ yields $p - a \ge 3\nu - T - T_{\ge 7}$, whence $p \ge p - a \ge 3\nu - T - T_{\ge 7}$ since $a \ge 0$ (formalized as \textup{\texttt{mixed\_pentagon\_forced\_pairs}}). Each pure-pentagon pair $B_2$ has three-site apex weight $W_{AS}(B_2) = 0$ rather than $|B_2| - 1 = 1$, losing an extra unit of $W_{AS}$ per unit of $p$.
+
+For (ii), fix an admissible pseudometric $d$ on $B_2 \sqcup C_N$ of global diameter $D = 1 - s^2 \in (0, 1]$. By \cite[Paper~III]{Lep26}, $Y(B_2) \le 8 D = 8 - 8s^2$. For $C_N$: if $s > \frac{1}{4}$, Lemma~\ref{lem:length-barrier}(i) gives $Y(C_N) < N - 1$ so $Y(B_2) + Y(C_N) < 8 + (N - 1) = N + 7$; if $0 \le s \le \frac{1}{4}$, \cite[Paper~II, Proposition~\textup{\texttt{dia:high}}]{Lep26} gives $Y(C_N) \le D\bigl(N - 1 + \frac{s}{1 - s}\bigr) = (N - 1)(1 - s^2) + s(1 + s) = (N - 1) + s - (N - 2)s^2$. Adding the two bounds yields for all $s \in [0, \frac{1}{4}]$:
+\[
+  Y(B_2) + Y(C_N) \;\le\; (N + 7) + s - (N + 6)s^2 \;=\; N + 7 + \frac{1}{4(N + 6)} - (N + 6)\Bigl(s - \frac{1}{2(N + 6)}\Bigr)^2,
+\]
+attained by the three-site profile $(N + 6, 1, 1)$ at $u = s = \frac{1}{2(N + 6)}$ (formalized in Lean~4 as \textup{\texttt{b2\_\allowbreak plus\_\allowbreak cN\_\allowbreak common\_\allowbreak diameter\_\allowbreak sharp}} and \textup{\texttt{b2\_\allowbreak plus\_\allowbreak c7\_\allowbreak values}}). Similarly, on $G_4 = B_2 \sqcup (C_5 \cup C_7)$ where $(C_5, C_7)$ is Class~\#2, combining $Y(B_2) \le 8(1 - s^2)$ with Theorem~\ref{thm:c5-cm} yields profile $(17, 1, 1)$ and maximum $18 + \frac{1}{68} = \frac{1225}{68} < 18 + \frac{1}{16} = \frac{289}{16}$.
+\end{proof}
+
+\begin{remark}[Remaining open sub-boundary of Question~2]
+\label{rem:open-boundary}
+Theorem~\ref{thm:q2-ge7}, Theorem~\ref{thm:c5-cm}, and Proposition~\ref{prop:q2-5site} settle Question~2 across all mixed $n_C \ge 7$, all single $(C_5, C_m)$ pairs, all $\nu = 0$ networks, and all $\le 5$-site configurations. The sole remaining sub-case is general $\ge 6$-site multi-subfamily networks mixing $T_5 > 0$ ($\nu > 0$) with $T_{\ge 7} > 0$: numerical optimization across $6$-, $7$-, and $8$-site mixed test networks revealed zero violations of $Q_2(W, T, \nu)$, while Theorem~\ref{thm:phase-transition} shows the true sharp mixed formula must incorporate the pure-pentagon pair deficit $p \ge [3\nu - T - T_{\ge 7}]_+$.
+\end{remark}
+
+\section{Question 1: Three-Site Equality Rigidity and Integrality of \texorpdfstring{$\nu$}{nu}}
+\label{sec:q1-rigidity}
+
+We now prove our main rigidity theorem resolving Question~1 in full.
+
+\begin{theorem}[Three-site equality rigidity and integrality of $\nu$]
+\label{thm:q1}
+Let $(G, w)$ have no zero-weight isolated vertices and admit a fractional decomposition $w_e = \sum_{C \in \mathcal{C}} c_C \mathbf{1}_{e \in C}$ into simple cycles of common odd length $n$, alongside a fractional packing $\alpha$ of incompatible subfamilies of weight $\nu = \sum_{I \in \mathcal{I}} \alpha_I$, in either regime of \cite[Theorem~1]{Lep26}:
+\begin{enumerate}[label=(\alph*)]
+  \item $n \ge 7$ odd and $0 < 2\nu \le T$; or
+  \item $n = 5$ and $T \ge 3\nu > 0$.
+\end{enumerate}
+Then every admissible Ptolemaic pseudometric $d$ attaining equality in \eqref{eq:common-length-bound} has \emph{exact three metric sites} $\{A, B, S\}$ (upon identifying distance-zero vertices) with distances \eqref{eq:three-site-table} at $u = \frac{T - \nu}{2((n - 2)T + \nu)}$ and edge-weight profile
+\begin{equation}
+  \label{eq:profile}
+  (W_{AB}, W_{AS}, W_{BS}) \;=\; \bigl((n - 2)T + \nu,\, T - \nu,\, T - \nu\bigr).
+\end{equation}
+In particular, whenever equality in \eqref{eq:common-length-bound} holds on a unit-weight cycle decomposition ($c_C \equiv 1$), the optimal packing weight $\nu = T - W_{AS}$ is an integer.
+\end{theorem}
+
+\subsection{Direct Algebraic Rigidity on the Pentagon Triple \texorpdfstring{$B_3$}{B\_3}}
+\label{subsec:b3-rigidity}
+
+Before giving the general two-step proof, we exhibit a standalone $10$-line algebraic proof on Lepiarz's minimal sparse pentagon benchmark $B_3 = \{(0, 1, 2, 3, 4),\, (0, 3, 5, 1, 6),\, (1, 4, 6, 3, 7)\}$ ($n = 5, T = 3, \nu = 1$, equality value $\kappa_P(B_3) = \frac{121}{10}$), illustrating how saturated copositive KKT rows interact with Ptolemy's inequality.
+
+\begin{proposition}[Direct three-site rigidity of $B_3$]
+\label{prop:b3}
+Every admissible Ptolemaic pseudometric on $V(B_3) = \{0, \dots, 7\}$ attaining $Y(C_1) + Y(C_2) + Y(C_3) = \frac{121}{10}$ collapses onto three sites $\{A, B, S\}$ with distances $\bigl(\frac{99}{100},\, \frac{11}{20},\, \frac{11}{20}\bigr)$.
+\end{proposition}
+
+\begin{proof}
+In Lepiarz's dual certificate for $B_3$ \cite[Supplement~C, code \textup{\texttt{027}}]{Lep26}, equality $\frac{121}{10}$ saturates the mass inequality \eqref{eq:copositive} at the five-class weight vector $(5, 3, 1, 1, 1)$ on shore $A = \{0, 4, 5\}$ (total mass $5$), shore $B = \{1, 3\}$ (total mass $3$), and the three candidate apex vertices $\{v_0, v_1, v_2\} = \{2, 6, 7\}$ (mass $1$ each). Zero slack in \eqref{eq:copositive} forces every internal shore distance to vanish ($d|_{A \times A} = 0$, $d|_{B \times B} = 0$), fixes $d(A, B) = \frac{99}{100}$, and forces the KKT first-order stationarity equations $(\mathbf{1}\mathbf{1}^\top - 2D)m = 0$: writing $x_p := d(B, v_p) \ge 0$ and $y_p := d(A, v_p) \ge 0$ ($p \in \{0, 1, 2\}$), row stationarity gives
+\[
+  x_0 + x_1 + x_2 \;=\; \frac{11}{20},
+  \qquad
+  y_p \;=\; \frac{99}{100} - \frac{4}{5} x_p \quad (p \in \{0, 1, 2\}),
+\]
+while perimeter saturation on the three pentagons forces $d(v_p, v_q) = x_p + x_q$ for all $p \ne q$. Applying Ptolemy's inequality \eqref{eq:ptolemy} to $(A, B, v_p, v_q)$ yields
+\[
+  \frac{99}{100}(x_p + x_q) \;=\; d(A, B)\, d(v_p, v_q) \;\le\; y_p x_q + y_q x_p \;=\; \frac{99}{100}(x_p + x_q) - \frac{8}{5} x_p x_q,
+\]
+whence $\frac{8}{5} x_p x_q \le 0$ for every pair $p \ne q$. Since $x_0, x_1, x_2 \ge 0$ sum to $\frac{11}{20}$, exactly two of $(x_0, x_1, x_2)$ must vanish and the third equals $\frac{11}{20}$ (say $x_0 = \frac{11}{20}, x_1 = x_2 = 0$). Then $v_1, v_2$ sit at distance $0$ from $B$, $y_0 = \frac{99}{100} - \frac{4}{5}\cdot \frac{11}{20} = \frac{11}{20}$, and all eight vertices collapse onto $\{A, B, v_0\}$ with distances $(\frac{99}{100}, \frac{11}{20}, \frac{11}{20})$ (machine-checked as \textup{\texttt{b3\_equality\_three\_site\_rigidity}}).
+\end{proof}
+
+\subsection{Step 1: Zero-Excess Cycle Forcing Across All Regimes}
+\label{subsec:step1-rigidity}
+
+For a common odd length $n$, write $L := \frac{(n - 2)T + \nu}{T - \nu}$ (so $L \ge n - 2 \ge 5$ for $n \ge 7, 2\nu \le T$, and $L \ge 5$ for $n = 5, T \ge 3\nu$). At equality $\sum_C c_C Y(C) = (n - 1)T + \frac{(T - \nu)^2}{4((n - 2)T + \nu)}$, Lemma~\ref{lem:diam-cancel} implies complementary slackness across the packing $\alpha$:
+\begin{equation}
+  \label{eq:comp-slack}
+  q_C d_C \;=\; 0 \quad (\forall C \in \mathcal{C}),
+  \qquad
+  \sum_{C \in I} d_C \;=\; M_L(s) \quad (\forall I \in \mathcal{I} \text{ with } \alpha_I > 0).
+\end{equation}
+
+\begin{lemma}[Zero-excess cycle forcing in every active packed subfamily]
+\label{lem:step1}
+Under the hypotheses of Theorem~\ref{thm:q1}, at equality in \eqref{eq:common-length-bound} the diameter parameter equals $s = \frac{1}{2L} \in (0, \frac{1}{10}]$ (so $0 < H = \frac{s}{1 - s} \le \frac{1}{9} < \frac{1}{5}$), every unused cycle ($q_C > 0$) satisfies $e_C = M_L(s) = H$, and \emph{every} active packed subfamily $I$ ($\alpha_I > 0$) contains a distinguished cycle $C_0 \in I$ with $e_{C_0} = 0$ while every other cycle $C \in I \setminus \{C_0\}$ satisfies $e_C = H$. Consequently, by \cite[Paper~II, Lemmas~\textup{\texttt{len:short-equality}} and~\textup{\texttt{len:three}}]{Lep26}, all vertices of $\bigcup_{q_C > 0} V(C)$ and of $V(I \setminus \{C_0\})$ collapse onto three metric sites $\{P, Q, S\}$ with distances $(D, \frac{1+s}{2}, \frac{1+s}{2})$ such that each $e_C = H$ cycle visits $S$ once and alternates between $P$ and $Q$.
+\end{lemma}
+
+\begin{proof}
+Suppose toward a contradiction that some active subfamily $I$ ($\alpha_I > 0$) has $\min_{C \in I} e_C > 0$ (equivalently $\max_{C \in I} d_C < M_L(s)$), so every cycle $C \in I$ sits strictly above the bipartite threshold $(n - 1)D$. Then every $C \in I$ falls into the active excess obstruction analysis of \cite{Lep26}:
+\begin{itemize}
+  \item For $n \ge 9$, all $301$ interval certificates (\textup{\texttt{047}}) have strictly positive rational slack with exact minimum margin $\frac{27833650667}{379631904900} > 0$, the asymptotic regime (\textup{\texttt{016}}) has margin $> \frac{9}{100}$, and on the boundary KKT system where $\ell_i = L h_i$, row subtraction forces $t_i = (1 - \frac{1}{L})\ell_i$ and $\ell_i \ell_{i+1} = 0$ along zero-slack odd rims, contradicting incompatibility.
+  \item For $n = 7$, exact rational verification of all $600$ subintervals covering $L \in [5, 11]$ (\textup{\texttt{049}}) under strict outward interval expansion $[L_k - \frac{1}{2000}, U_k + \frac{1}{2000}]$ confirms strictly positive deficit surplus $\sum_{C \in I} d_C > M_L(s)$ throughout $\min_{C \in I} e_C > 0$.
+  \item For $n = 5$ and $T \ge 3\nu > 0$, our standalone exact rational verifier checks strict negativity of every interior box/projection leaf on $T = 3\nu$ (\textup{\texttt{027}}: $108$ leaves), on $3\nu < T < 6\nu$ (\textup{\texttt{079}} and \textup{\texttt{077}}: $1{,}568$ leaves), and constructs exact active-basis Farkas dual certificates over $\Q$ across all $11{,}862$ leaves of the $T \ge 6\nu$ suites (\textup{\texttt{031}}: $150$ leaves; \textup{\texttt{043}}: $9{,}614$ leaves; \textup{\texttt{060}}: $608$ leaves; \textup{\texttt{064}}: $1{,}490$ leaves), certifying that zero slack forces $\delta := M_L(s) - H = 0$ (hence $s = \frac{1}{2L} \in (0, \frac{1}{10}]$, as $L \ge 5$ in all regimes) and $\min_{C \in I} e_C = 0$.
+\end{itemize}
+Since $e_C \le H = M_L(\frac{1}{2L})$ for every cycle (Lemma~\ref{lem:length-barrier}(ii)), $d_C = H - e_C \ge 0$. On any active $I$ with $e_{C_0} = 0$, we already have $d_{C_0} = H = M_L(s)$, so $\sum_{C \in I} d_C = H$ in \eqref{eq:comp-slack} forces $d_C = 0$ (i.e., $e_C = H$) for every $C \in I \setminus \{C_0\}$, as well as $d_C = 0$ for every cycle with $q_C > 0$. Applying \cite[Paper~II, Lemmas~\textup{\texttt{len:short-equality}} and~\textup{\texttt{len:three}}]{Lep26} to these $e_C = H$ cycles collapses their vertices onto a common three-site configuration $\{P, Q, S\}$ (since any two intersecting $e_C = H$ cycles share diameter $D$ and unique diameter pair $\{P, Q\}$, and connected components may be identified at zero cost along identical $\{P, Q, S\}$ tables).
+\end{proof}
+
+\subsection{Step 2: Universal Zero-Excess Cycle Rigidity and Integrality}
+\label{subsec:step2-rigidity}
+
+It remains to prove that on every active subfamily $I$ ($\alpha_I > 0$), the unique zero-excess cycle $C_0 = (v_0, v_1, \dots, v_{n-1}) \in I$ ($e_{C_0} = 0$, i.e., $Y(C_0) = (n - 1)D$) cannot introduce any fourth metric site---such as the site $X$ of Proposition~\ref{prop:four-site}---outside $\{P, Q, S\}$.
+
+\begin{lemma}[Universal zero-excess cycle rigidity for $0 < H < \frac{1}{5}$]
+\label{lem:step2}
+Let $\{P, Q, S\}$ have distances $(D, \frac{1+s}{2}, \frac{1+s}{2})$ with $0 < H = \frac{s}{1 - s} < \frac{1}{5}$, and let $C_0 = (v_0, \dots, v_{n-1})$ ($n \ge 5$ odd) be a cycle of perimeter $Y(C_0) = (n - 1)D$ in an incompatible subfamily $I$ such that $V(I \setminus \{C_0\}) \subseteq \{P, Q, S\}$ already carries a valid $\{P, Q, S\}$-labeling of $I \setminus \{C_0\}$. Then every vertex of $C_0$ lies in $\{P, Q\}$ (with zero distance to $P$ or to $Q$), one edge of $C_0$ has length $0$ with both endpoints in $V(I \setminus \{C_0\})$ at the same site ($P$ or $Q$), and the remaining $n - 1$ edges of $C_0$ alternate between $P$ and $Q$ at length $D$.
+\end{lemma}
+
+\begin{proof}
+Work in diameter-normalized units $p(u, v) := d(u, v)/D$, so $p(P, Q) = 1$ and $p(P, S) = p(Q, S) = \frac{1 + H}{2}$. For each vertex $v_r$ of $C_0$, define the minimum, maximum, and height relative to $\{P, Q\}$ by
+\[
+  \ell_r \;:=\; \min\bigl(p(v_r, P),\, p(v_r, Q)\bigr), \qquad
+  w_r \;:=\; \max\bigl(p(v_r, P),\, p(v_r, Q)\bigr), \qquad
+  h_r \;:=\; \ell_r + w_r - 1 \;\ge\; 0
+\]
+(nonnegative by the triangle inequality on $(P, v_r, Q)$). Assign $v_r$ tie-broken color $P$ if $p(v_r, P) \le p(v_r, Q)$ and color $Q$ otherwise, writing $\delta_r := \frac{w_r - \ell_r}{2} \ge 0$ so that $\ell_r = \frac{1 + h_r}{2} - \delta_r$ and $w_r = \frac{1 + h_r}{2} + \delta_r$.
+
+\emph{Step~2a (Height sum bound $J_{C_0} < \frac{1}{4}$):} By Lepiarz's three-point lemma (Lemma~\textup{\texttt{len:three-pt}} of \cite[Paper~II]{Lep26}), each edge $(v_r, v_{r+1})$ obeys $p(v_r, v_{r+1}) \le 1 - \frac{1 - H}{2}(h_r + h_{r+1})$ up to the single odd parity allowance, and summing around $C_0$ with $\sum_r p(v_r, v_{r+1}) = n - 1$ yields $(1 - H) J_{C_0} \le H$ for $J_{C_0} := \sum_{r=0}^{n-1} h_r$. Since $0 < H < \frac{1}{5}$, we have $J_{C_0} \le \frac{H}{1 - H} < \frac{1/5}{4/5} = \frac{1}{4}$.
+
+\emph{Step~2b (Monochromatic edge bound $< \frac{81}{128}$):} If $(v_r, v_{r+1})$ is monochromatic (both endpoints have the same tie-broken color, say $P$), applying Ptolemy's inequality \eqref{eq:ptolemy} to $(P, Q, v_r, v_{r+1})$ with $p(P, Q) = 1$ gives
+\[
+\begin{aligned}
+  p(v_r, v_{r+1}) &\;\le\; \ell_r w_{r+1} + \ell_{r+1} w_r
+  \;=\; \frac{(1 + h_r)(1 + h_{r+1})}{2} - 2\delta_r \delta_{r+1} \\
+  &\;\le\; \frac{1}{2}\Bigl(1 + \frac{h_r + h_{r+1}}{2}\Bigr)^2 \;<\; \frac{1}{2}\Bigl(\frac{9}{8}\Bigr)^2 \;=\; \frac{81}{128},
+\end{aligned}
+\]
+since $h_r + h_{r+1} \le J_{C_0} < \frac{1}{4}$ and $\delta_r, \delta_{r+1} \ge 0$ (\textup{\texttt{same\_\allowbreak color\_\allowbreak ptolemy\_\allowbreak identity}} and \textup{\texttt{same\_\allowbreak color\_\allowbreak amgm\_\allowbreak bound}}). Because $n$ is odd, $C_0$ has an odd number of monochromatic edges. If $C_0$ had at least three monochromatic edges, its normalized perimeter would be strictly less than $(n - 3)\cdot 1 + 3\cdot \frac{81}{128} = (n - 1) - \frac{13}{128} < n - 1$, a contradiction. Hence $C_0$ has \emph{exactly one} monochromatic edge, which we label $(v_{n-1}, v_0)$ (say of color $P$), while $v_0, v_1, \dots, v_{n-1}$ alternate $P, Q, P, \dots, Q, P$.
+
+\emph{Step~2c (Exclusion of $S$ and fourth sites $X$):} Could any vertex of $C_0$ sit at $S$? At an interior vertex $v_r$ ($1 \le r \le n - 2$), placing $v_r = S$ caps both incident edges $(v_{r-1}, v_r)$ and $(v_r, v_{r+1})$ at $\frac{1 + H}{2}$ while $(v_{n-1}, v_0)$ remains monochromatic of length $< \frac{81}{128}$, forcing normalized perimeter $< (n - 3) + (1 + H) + \frac{81}{128} < (n - 3) + \frac{6}{5} + \frac{81}{128} = (n - 1) - \frac{107}{640} < n - 1$ (\textup{\texttt{step2\_zero\_excess\_rigidity\_bounds}}). If instead one endpoint of $(v_{n-1}, v_0)$ (say $v_0$) already lay at $S$ in $V(I \setminus \{C_0\})$---or was private to $C_0$, so we could recolor $v_0 \mapsto S$ without affecting $I \setminus \{C_0\}$---then $C_0$ would visit $S$ at $v_0$ and alternate $Q, P, \dots, P$ on $v_1, \dots, v_{n-1}$: if all of $v_1, \dots, v_{n-1}$ agreed with $\{P, Q\}$ in $I \setminus \{C_0\}$, $I$ would be $\{P, Q, S\}$-compatible, a contradiction! Nor can both $v_{n-1}$ and $v_0$ lie at $S$, which gives $p(v_{n-1}, v_0) = 0$ and two $S$-incident edges $\le \frac{1+H}{2}$ summing to $\le (n - 3) + 1 + H < n - 1$.
+
+Thus along the alternating path $(v_0, v_1, \dots, v_{n-1})$, every shared vertex in $V(C_0) \cap V(I \setminus \{C_0\})$ must sit in $\{P, Q\}$ matching its alternating color; and because $I$ is incompatible while recoloring either $v_0 \mapsto S$ or $v_{n-1} \mapsto S$ would yield a valid $\{P, Q, S\}$-coloring of $C_0$, \emph{both} $v_0$ and $v_{n-1}$ must already belong to $V(I \setminus \{C_0\})$ and sit at site $P$! Consequently $d(v_{n-1}, v_0) = d(P, P) = 0$. Since $Y(C_0) = (n - 1)D$ and each of the remaining $n - 1$ edges $(v_r, v_{r+1})$ ($0 \le r \le n - 2$) satisfies $d(v_r, v_{r+1}) \le D$, every one of those $n - 1$ edges must satisfy $d(v_r, v_{r+1}) = D$. By uniqueness of the diameter-$D$ pair $\{P, Q\}$ in \cite[Paper~II, Lemma~\textup{\texttt{len:three}}]{Lep26} (as $v_0 = P$), induction along $r = 1, \dots, n - 2$ forces $v_1 = Q, v_2 = P, \dots, v_{n-2} = Q$, excluding any fourth site $X$ completely.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:q1}]
+By Lemma~\ref{lem:step1} and Lemma~\ref{lem:step2}, every active packed subfamily $I$ ($\alpha_I > 0$) has one zero-excess cycle $C_0 \in I$ contributing $(n - 1, 0, 0)$ to $(W_{AB}, W_{AS}, W_{BS})$ (plus one zero-length edge inside $A$ or $B$) and $|I| - 1$ cycles of excess $H$ contributing $(n - 2, 1, 1)$ each, for a subfamily total of $\bigl((n - 2)|I| + 1,\, |I| - 1,\, |I| - 1\bigr)$, while every unused cycle ($q_C > 0$) contributes $(n - 2, 1, 1)$. Summing against $\alpha_I$ ($\sum_I \alpha_I = \nu$) and $q_C$ ($\sum_I |I|\alpha_I + \sum_C q_C = T$, since saturation $d_C = H > 0$ on $C_0$ forces $q_{C_0} = 0$ and $\sum_{I \ni C} \alpha_I = c_C$ on every cycle participating in any zero-excess role, while any positive slack in $\sum_{I \ni C} \alpha_I \le c_C$ is absorbed by $q_C$) yields
+\[
+  W_{AB} \;=\; (n - 2)T + \nu, \qquad W_{AS} \;=\; W_{BS} \;=\; T - \nu.
+\]
+Identifying $\{P, Q\}$ with $\{A, B\}$ gives exact three sites $\{A, B, S\}$ at $u = s = \frac{1}{2L} = \frac{T - \nu}{2((n - 2)T + \nu)}$. Finally, when $c_C \equiv 1$ is a unit-weight decomposition, $T = |\mathcal{C}| \in \Z$ and every edge $e \in E$ carries integer multiplicity $w_e \in \Z_{\ge 0}$, so the total edge weight $W_{AS} = \sum_{e \in E(A, S)} w_e$ crossing between the vertex classes of $A$ and $S$ is an integer, forcing $\nu = T - W_{AS} \in \Z$ (formalized in Lean~4 as \textup{\texttt{three\_site\_profile\_and\_unit\_integrality}}).
+\end{proof}
+
+\section{Verification, Lean 4 Formalization, and AI Contributions}
+\label{sec:verification}
+
+All computational certificates and formal proofs accompanying this paper are self-contained and publicly archived at \url{https://github.com/Aargau/ptolemaic-cycle-packings}:
+
+\begin{enumerate}
+  \item \textbf{Standalone zero-float Python verifier:} Located at \nolinkurl{verifiers/verify_ptolemaic_cycle_packings.py}, this script uses only the Python~3.10+ standard library (\textup{\texttt{fractions.Fraction}}) and inspects its own abstract syntax tree via \textup{\texttt{ast.parse}} at startup to enforce zero floating-point literals and zero references to \textup{\texttt{float}}. Running
+\begin{verbatim}
+python -I -B -S verifiers/verify_ptolemaic_cycle_packings.py --selftest
+\end{verbatim}
+  verifies the eight-class $(C_5, C_7)$ isomorphism enumeration and Farkas dual certificates, all $1{,}005$ mixed $n_C \ge 7$ rational intervals on $[5, 15.05]$ plus $[15, \infty)$, the mixed-pentagon phase-transition witnesses ($B_2 \sqcup C_7$ and $B_2 \sqcup (C_5 \cup C_7)$), the $301$ intervals for $n \ge 9$, the $600$ expanded intervals for $n = 7$, the $13{,}430$ exact rational pentagon rigidity leaves across $T \ge 3\nu$, and rejects $8/8$ planted mathematical falsehood mutations.
+  \item \textbf{Zero-import Lean~4 formalization} (\textup{\texttt{lean/}}, toolchain \textup{\texttt{leanprover/\allowbreak lean4:\allowbreak v4.37.1}})\textbf{:} Formalizes $19$ theorems over \textup{\texttt{Init}} (\textup{\texttt{Rat}} and \textup{\texttt{Int}}, zero external dependencies, zero \textup{\texttt{sorry}}, zero \textup{\texttt{native\_decide}}, standard axioms \textup{\texttt{[propext, Classical.choice, Quot.sound]}} verified via \textup{\texttt{\#print axioms}}), covering $\{A, B, S\}$ and $\{A, B, S, X\}$ admissibility, mixed-length diameter cancellation, the $18$-term $(C_5, C_7)$ Class~\#2 Farkas bound, forced pure-pentagon pairs, $B_2 \sqcup C_N$ sharpness, $B_3$ KKT-Ptolemy rigidity, universal Step~2 zero-excess bounds, and unit-weight integrality of $\nu$.
+\end{enumerate}
+
+\subsection*{AI Contributions and Workflow}
+This investigation was directed and reviewed by Justin Bronder using an adversarial multi-model mathematical workflow (Gemini~4 Carbon, Claude Mythos~5.2, and GPT-6.3 Astra). Computational hypotheses and interval/Farkas dual certificates were extracted and cross-checked in exact rational arithmetic (\textup{\texttt{fractions.Fraction}}), with core algebraic reductions and rigidity lemmas machine-checked in Lean~4 (\textup{\texttt{v4.37.1}}). All theorems and claims await independent human peer review.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bro26a}
+J.~Bronder, \emph{A sharp four-point $\mathrm{CAT}(0)$--copositive bound on the Petersen graph and its conditional consequence for graph tensor rank}, preprint, \href{https://arxiv.org/abs/2612.10117}{arXiv:2612.10117}, December 2026.
+
+\bibitem{Bro26b}
+J.~Bronder, \emph{The Ptolemaic and $\mathrm{CAT}(0)$ edge sums of the line graph of the Petersen graph are $64/3$}, Hexagon preprint \href{https://hexagonmath.org/abs/2612.03183}{hexagon:2612.03183}, December 2026.
+
+\bibitem{Bro26c}
+J.~Bronder, \emph{Sharp Ptolemaic and $\mathrm{CAT}(0)$ metric bounds on the regular dodecahedron and classification of all $125$ maximizers}, Hexagon preprint \href{https://hexagonmath.org/abs/2612.03630}{hexagon:2612.03630}, December 2026.
+
+\bibitem{Bro26d}
+J.~Bronder, \emph{Sharp Ptolemaic and $\mathrm{CAT}(0)$ metric bounds on the regular icosahedron and classification of all $20$ equilateral triangle maximizers}, Hexagon preprint \href{https://hexagonmath.org/2612.07310v1}{hexagon:2612.07310v1}, December 2026.
+
+\bibitem{Dur10}
+M.~D\"ur, \emph{Copositive programming---a survey}, in \emph{Recent Advances in Optimization and its Applications in Engineering}, Springer, Berlin, 2010, pp.~3--20.
+
+\bibitem{FLS07}
+T.~Foertsch, A.~Lytchak, and V.~Schroeder, \emph{Nonpositive curvature and the Ptolemy inequality}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2007} (2007), no.~22, Art.\ ID rnm100, 15~pp.
+
+\bibitem{Lep26}
+P.~Lepiarz, \emph{Sharp Ptolemaic bounds for fractional packings of incompatible cycles}, Hexagon preprint \texttt{hexagon:\allowbreak 2612.10141v1} (\url{https://hexagonmath.org/2612.10141v1}) and companion archive \url{https://github.com/przemeqq/quantum-network} (release \textup{\texttt{v4.0}}), December~28, 2026.
+
+\bibitem{Tom26}
+T.~S.~Tomar, \emph{Euclidean prices for tensors and graphs}, Hexagon preprint \href{https://hexagonmath.org/2612.00226v5}{hexagon:2612.00226v5}, December 2026.
+
+\bibitem{Zho26}
+Y.~Zhou, \emph{Copositive and metric bounds for graph tensor asymptotic rank}, preprint, \href{https://arxiv.org/abs/2610.34273}{arXiv:2610.34273}, 2026.
+
+\end{thebibliography}
+
+\end{document}

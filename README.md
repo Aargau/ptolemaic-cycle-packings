@@ -1,6 +1,6 @@
-# Sharp Ptolemaic Bounds for Fractional Packings of Incompatible Cycles: Investigation of Lepiarz's Open Questions 1 & 2
+# Three-Site Equality Rigidity and Mixed-Odd-Length Phase Transitions for Ptolemaic Fractional Cycle Packings
 
-This repository provides exact rational certificates, zero-floating-point verification suites, and a zero-import Lean 4 (`leanprover/lean4:v4.37.1`) formalization investigating **Open Questions 1 and 2** from Przemysław Lepiarz, *Sharp Ptolemaic bounds for fractional packings of incompatible cycles* (`hexagon:2612.10141v1`, release `v4.0`, December 28, 2026).
+This repository provides the manuscript ([`paper/ptolemaic_cycle_packings.pdf`](paper/ptolemaic_cycle_packings.pdf), [`paper/ptolemaic_cycle_packings.tex`](paper/ptolemaic_cycle_packings.tex)), exact rational certificates, zero-floating-point verification suites, and a zero-import Lean 4 (`leanprover/lean4:v4.37.1`) formalization resolving **Open Question 1** and settling the main regimes and mixed-pentagon phase transition of **Open Question 2** from Przemysław Lepiarz, *Sharp Ptolemaic bounds for fractional packings of incompatible cycles* (`hexagon:2612.10141v1`, release `v4.0`, December 28, 2026).
 
 ---
 
@@ -110,8 +110,14 @@ While a single mixed pair $(C_5, C_7)$ attains $Q_2(12, 2, 1) = \frac{361}{36}$ 
 
 ```text
 ptolemaic-cycle-packings/
+├── LICENSE                                  # Apache-2.0 (code/Lean) & CC BY 4.0 (manuscript)
 ├── README.md
+├── SHA256SUMS                               # Exact artifact integrity digests
+├── paper/
+│   ├── ptolemaic_cycle_packings.tex         # Authoritative LaTeX manuscript
+│   └── ptolemaic_cycle_packings.pdf         # Compiled 13-page PDF preprint
 ├── verifiers/
+│   ├── README.txt                           # Ancillary reproduction instructions
 │   └── verify_ptolemaic_cycle_packings.py   # Standalone stdlib zero-float Python verifier + 8-mutation --selftest
 └── lean/
     ├── README.md
