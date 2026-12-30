@@ -95,7 +95,7 @@ Subdividing one unshared $C_2$-edge of Class `#2` or `#3` with $m - 7$ vertices 
 
 All verification scripts, certificate archives, and Lean 4 formalization files are licensed under the **Apache License, Version 2.0** (see [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`verifiers/LICENSE-Apache-2.0.txt`](verifiers/LICENSE-Apache-2.0.txt)); manuscript files in `paper/` are distributed under CC BY 4.0.
 
-Portions of `verifiers/verify_ptolemaic_cycle_packings.py` (interval checkers adapted from `049-wiele-siedem/sprawdz.py`, `016-dziewiec/sprawdz.py`, and `047-wiele-nieparzyste/sprawdz.py`) and `verifiers/verify_pentagon_13538_leaves.py` + `verifiers/pentagon_13538_certificates.json` (adapted from `027`, `031`, `034`, `036`, `043`, `060`, `064`, `077`, and `079`) are adapted under Apache-2.0 from Przemysław Lepiarz's companion archive [`https://github.com/przemeqq/quantum-network`](https://github.com/przemeqq/quantum-network) (release `v4.0`, December 2026); see [`NOTICE`](NOTICE) for a complete modification summary.
+Portions of `verifiers/verify_ptolemaic_cycle_packings.py` (interval checkers adapted from `049-wiele-siedem/sprawdz.py`, `016-dziewiec/sprawdz.py`, and `047-wiele-nieparzyste/sprawdz.py`) and `verifiers/verify_pentagon_13538_leaves.py` + `verifiers/pentagon_13538_certs_1.json`..`7.json` (adapted from `027`, `031`, `034`, `036`, `043`, `060`, `064`, `077`, and `079`) are adapted under Apache-2.0 from Przemysław Lepiarz's companion archive [`https://github.com/przemeqq/quantum-network`](https://github.com/przemeqq/quantum-network) (release `v4.0`, December 2026); see [`NOTICE`](NOTICE) for a complete modification summary.
 
 ---
 
@@ -114,7 +114,7 @@ ptolemaic-cycle-packings/
 │   ├── LICENSE-Apache-2.0.txt                   # Full Apache-2.0 license text (shipped in anc/)
 │   ├── NOTICE.txt                               # Attribution & modification notice (shipped in anc/)
 │   ├── README.txt                               # Ancillary reproduction instructions
-│   ├── pentagon_13538_certificates.json         # All 13,538 pentagon trees + Farkas rigidity duals
+│   ├── pentagon_13538_certs_1..7.json          # 7 JSON shards (<3 MiB each) of all 13,538 pentagon trees + Farkas duals
 │   ├── verify_pentagon_13538_leaves.py          # Standalone stdlib zero-float 13,538-leaf verifier
 │   └── verify_ptolemaic_cycle_packings.py       # Main zero-float Python verifier + 9-mutation --selftest
 └── lean/

@@ -10,7 +10,7 @@ Attribution Notice
 Portions of `verify_ptolemaic_cycle_packings.py` (interval checkers adapted from
 `049-wiele-siedem/sprawdz.py`, `016-dziewiec/sprawdz.py`, and
 `047-wiele-nieparzyste/sprawdz.py`) and `verify_pentagon_13538_leaves.py` +
-`pentagon_13538_certificates.json` (certificate trees and checkers adapted
+`pentagon_13538_certs_1.json`..`pentagon_13538_certs_7.json` (certificate trees and checkers adapted
 from `027`, `031`, `034`, `036`, `043`, `060`, `064`, `077`, `079`) are adapted
 under the Apache License, Version 2.0 from Przemysław Lepiarz's companion
 archive `https://github.com/przemeqq/quantum-network` (release `v4.0`, Dec 2026).
@@ -44,7 +44,7 @@ Files in anc/ (verifiers/)
 - verify_pentagon_13538_leaves.py      : Pure-stdlib zero-float verifier executing
   all 13,538 pentagon certificate leaves (`027`: 108; `079`: 1,568 + `077`: 4,128
   polynomial checks; `031` t=9: 150; `043` t=9: 9,614; `060`: 608; `064`: 1,490).
-- pentagon_13538_certificates.json     : JSON certificate archive containing
+- pentagon_13538_certs_1..7.json       : Seven JSON certificate shards (<3 MiB each) containing
   all 13,538 leaf trees plus precomputed exact rational active-basis Farkas dual
   equality-rigidity certificates for `060` and `064`.
 - NOTICE.txt                           : Apache-2.0 attribution & modification notice.
