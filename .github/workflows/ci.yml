@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run standalone zero-float verifier and 8-mutant selftest
+      - name: Run standalone zero-float verifier and 9-mutant selftest
         run: python -I -B -S verifiers/verify_ptolemaic_cycle_packings.py --selftest
 
       - name: Install elan and build zero-import Lean 4 (v4.37.1) formalization

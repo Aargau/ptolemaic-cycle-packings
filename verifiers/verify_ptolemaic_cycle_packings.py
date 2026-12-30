@@ -1,46 +1,67 @@
 #!/usr/bin/env python3
+# Copyright 2026 Przemysław Lepiarz (original common-length interval checkers in quantum-network v4.0)
+# Copyright 2026 Justin Bronder (modifications, mixed-length extensions, Farkas duals, and rigidity proofs)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Attribution and Modification Notice (Apache-2.0 Section 4(b)):
+# Section 3 (`check_short_interval`, `check_long_interval`, and `verify_asymptotic_ge7_and_long_odd_margins`)
+# adapts and extends Przemysław Lepiarz's Apache-2.0 interval verification scripts from
+# `https://github.com/przemeqq/quantum-network` (release `v4.0`, December 2026):
+#   - `paper/v4.0/data/049-wiele-siedem/sprawdz.py`
+#   - `paper/v4.0/data/016-dziewiec/sprawdz.py`
+#   - `paper/v4.0/data/047-wiele-nieparzyste/sprawdz.py`
+# Companion module `verify_pentagon_13538_leaves.py` adapts the pentagon certificate checkers
+# (`027`, `031`, `034`, `036`, `043`, `060`, `064`, `077`, `079`) under Apache-2.0; see `NOTICE.txt`.
+#
+# Modifications by Justin Bronder (2026):
+#   1. Added AST zero-floating-point gate (`enforce_zero_floating_point`) across all verifier modules.
+#   2. Added exhaustive 8-class non-isomorphic edge-disjoint incompatible `(C_5, C_7)` enumeration and
+#      exact rational Farkas dual certificates (`verify_c5c7_classification_and_bounds`).
+#   3. Replaced homogeneous heptagon parameterization with `param_mixed_ge7` across `[5.00, 15.05]`
+#      (1,005 intervals) and added `check_two_mid_interval` for two-interior-Q blocking on `n_C >= 9`.
+#   4. Added 4-site `B_2` counterexample verification (`Y(B_2) = 8*D + 4/676` at `s = 1/26`), joint
+#      `K_4 + C_N` mixed-mass inequality checks, exhaustive 3-coloring defect verification on all
+#      incompatible `(C_5, C_5)` pairs, and `G_4 = B_2 + (C_5 u C_7)` five-site / all-site bounds.
+#   5. Added `{A, B, S, X}` 4-site extension SOS/Ptolemy/combinatorial exclusion checks, `B_3` KKT-Ptolemy
+#      rigidity, full 13,538-leaf pentagon equality-rigidity integration, and 9-mutation `--selftest`.
 """Standalone zero-floating-point rational verifier for Ptolemaic cycle packings.
 
 Certifies exact rational proofs and certificates resolving Przemyslaw Lepiarz's
 (hexagon:2612.10141v1, Dec 2026) Open Questions 1 and 2:
 
-  1. AST Zero-Floating-Point Gate: inspects its own AST via `ast.parse` at startup
+  1. AST Zero-Floating-Point Gate: inspects all `.py` verifier ASTs via `ast.parse`
      and enforces zero floating-point literals and zero references to `fl`+`oat`.
   2. Complete (C_5, C_7) Classification & Exact Farkas Dual Certificates:
      - Exhaustively partitions all edge-disjoint embeddings of (C_5, C_7) up to
        graph isomorphism, proving <= 3 shared vertices => compatible and identifying
        all 8 non-isomorphic incompatible pairs.
      - Certifies exact rational Farkas dual bounds (triangle inequalities + integer
-       Zhou copositive mass tests + diameter caps) on all 8 pairs:
-       * Pairs #0, #1, #6: <= 10 (for all D_max <= 1)
-       * Pairs #4, #7:     <= 9  (for all D_max <= 1)
-       * Pair  #5:         <= 17/2 (for all D_max <= 1)
-       * Pairs #2, #3:     <= 169/24 + 3 * D_max (giving 241/24 without Ptolemy,
-         and <= 298001/30000 < 361/36 for all D_max <= 9639/10000, i.e. s >= 19/100).
-     - Certifies the large-diameter regime 0 < s <= 19/100 at L = 9 and exact
-       attainment of 361/36 = Q_2(12, 2, 1) on Pairs #2 and #3 with 3-site profile
-       (9, 1, 1), including exact Ptolemy and 2-square SOS copositivity.
+       Zhou copositive mass tests + diameter caps) on all 8 pairs.
   3. Master Question 2 Common-Diameter Algebra & (C_5, C_m) Thresholds (odd m >= 7):
-     - Certifies exact diameter cancellation in Q_2(W, T, nu) and local obstruction
-       certificates for incompatible (C_5, C_m) pairs at L = m + 2.
+     - Certifies exact diameter cancellation in Q_2(W, T, nu), small- and mid-diameter
+       bounds (`s > 1/4` and `19/100 <= s <= 1/4`), and local obstruction certificates
+       for incompatible (C_5, C_m) pairs at L = m + 2.
   4. Theorem Q2-I Complete 1,005-Interval + [15, infinity) Exact Verification:
      - Certifies Question 2 unconditionally across ALL mixed odd cycle lengths
-       n_C >= 7 via `param_mixed_ge7`, `short`, `check_two_mid` (new dual-interior
-       blocked certificate for n_C >= 9), and `long` on all 1,005 intervals
-       L in [5.00, 15.05], together with the asymptotic certificates on L >= 15.
-  5. Sharp Mixed Pentagon Phase-Transition (3*nu > T + T_{>=7}) & B_2 + C_N Slackness:
+       n_C >= 7 via `param_mixed_ge7`, `short`, `check_two_mid`, and `long` on all
+       1,005 intervals L in [5.00, 15.05], plus asymptotic certificates on L >= 15.
+  5. Sharp Mixed Pentagon Phase-Transition (3*nu > T + T_{>=7}) & B_2 + C_N Exact Bounds:
      - Certifies forced pure-pentagon pair weight p >= max(0, 3*nu - T - T_{>=7}),
-       exact common-diameter optimum N + 7 + 1/(4*(N + 6)) < Q_2(N + 10, 3, 1) on
-       B_2 + C_N (729/52 < 169/12 at N = 7), and phase transition at T_5=3, T_7=1, nu=2.
-  6. Question 1 Rigidity Certificates & Strictness Margins:
-     - Certifies exact Ptolemy equalities and 3-square SOS copositivity of the 4-site
-       metric extension {A, B, S, X}, together with its combinatorial exclusion via
-       Universal Step 2 margins (0 < H < 1/5: J < 1/4, p_mono < 81/128 < 2/3,
-       3-mono deficit -13/128 < 0, interior-S deficit -107/640 < 0), B_3 exact KKT +
-       Ptolemy rigidity ((8/5)*x_p*x_q <= 0), strict interval expansion on all 600
-       heptagon intervals, and exact minimum positive margin 27833650667/379631904900
-       across all 301 long-odd-cycle intervals L in [7, infinity).
-  7. Self-Test (`--selftest`): executes all 6 verification suites and rejects 8
+       4-site B_2 exceedance Y(B_2) = 8*D + 4/676 at s = 1/26, two-regime exact value
+       kappa_P(B_2 + C_N) = N + 7 + 1/(4*(N + 6)) < Q_2(N + 10, 3, 1) (729/52 < 169/12),
+       exhaustive 3-site defect m(C1)+c(C1)+m(C2)+c(C2) >= 2 on all incompatible
+       (C_5, C_5) pairs, and 1225/68 = L_5(G_4) <= kappa_P(G_4) <= 649/36 < 289/16.
+  6. Question 1 Rigidity Certificates & All 13,538 Pentagon Leaves:
+     - Certifies exact Ptolemy equalities and 3-square SOS copositivity of {A, B, S, X},
+       Universal Step 2 margins, B_3 KKT + Ptolemy rigidity, 600 strict heptagon
+       intervals, 301 long-odd-cycle intervals, and all 13,538 pentagon leaves across
+       027 (108), 079 (1,568) + 077, 031 (150), 043 (9,614), 060 (608), and 064 (1,490).
+  7. Self-Test (`--selftest`): executes all verification suites and rejects 9
      planted mathematical mutations.
 """
 
@@ -54,28 +75,32 @@ from math import isqrt
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from verify_pentagon_13538_leaves import verify_all_13538_pentagon_leaves
+
 
 FORBIDDEN_TYPE_NAME = "fl" + "oat"
 
 
-def enforce_zero_floating_point(source_path: Path) -> dict:
-    """Parse source AST and reject any floating-point literal or identifier."""
-    src = source_path.read_text(encoding="utf-8")
-    tree = ast.parse(src, filename=str(source_path))
-    bad_literals = []
-    bad_names = []
-    node_count = 0
-    for node in ast.walk(tree):
-        node_count += 1
-        if isinstance(node, ast.Constant) and type(node.value).__name__ == FORBIDDEN_TYPE_NAME:
-            bad_literals.append(getattr(node, "lineno", -1))
-        elif isinstance(node, ast.Name) and node.id == FORBIDDEN_TYPE_NAME:
-            bad_names.append(getattr(node, "lineno", -1))
-        elif isinstance(node, ast.Attribute) and node.attr == FORBIDDEN_TYPE_NAME:
-            bad_names.append(getattr(node, "lineno", -1))
-    assert not bad_literals, f"Forbidden literals at lines: {bad_literals}"
-    assert not bad_names, f"Forbidden identifiers at lines: {bad_names}"
-    return {"ast_nodes": node_count, "bad_literals": 0, "bad_identifiers": 0}
+def enforce_zero_floating_point(source_paths: list) -> dict:
+    """Parse source ASTs and reject any floating-point literal or identifier."""
+    total_nodes = 0
+    for source_path in source_paths:
+        src = source_path.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(source_path))
+        bad_literals = []
+        bad_names = []
+        for node in ast.walk(tree):
+            total_nodes += 1
+            if isinstance(node, ast.Constant) and type(node.value).__name__ == FORBIDDEN_TYPE_NAME:
+                bad_literals.append(getattr(node, "lineno", -1))
+            elif isinstance(node, ast.Name) and node.id == FORBIDDEN_TYPE_NAME:
+                bad_names.append(getattr(node, "lineno", -1))
+            elif isinstance(node, ast.Attribute) and node.attr == FORBIDDEN_TYPE_NAME:
+                bad_names.append(getattr(node, "lineno", -1))
+        assert not bad_literals, f"Forbidden literals in {source_path.name} at lines: {bad_literals}"
+        assert not bad_names, f"Forbidden identifiers in {source_path.name} at lines: {bad_names}"
+    return {"modules_checked": len(source_paths), "ast_nodes": total_nodes, "bad_literals": 0, "bad_identifiers": 0}
 
 
 # ============================================================================
@@ -961,16 +986,20 @@ def verify_q2_mixed_algebra_and_all_ge7(mutate_heff: bool = False) -> dict:
     assert check_two_mid_interval(F(9), F(9), params_c5c7, mutate_heff=mutate_heff) is True
 
     # 3. Incompatible (C_5, C_m) for all odd m >= 9 (L = m + 2 >= 11):
-    #    s - (m + 1)/2 * s^2 > 1 / (8 * (m + 2)) => s_ub at m = 9 (L = 11) is <= 19/100
+    #    - For s > 1/4: len:Ek gives (4 + 1/16) + (m - 1 + (6 - m)/16) = m + 3 + (7 - m)/16 < m + 3.
+    #    - For 19/100 <= s <= 1/4: dia:high gives (m + 3) + 2*s - (m + 1)*s^2 < m + 3 + 1/(4*(m + 2)):
+    #      at m = 9, 2*s - 10*s^2 is decreasing on [19/100, 1/4] with max 19/1000 < 1/44;
+    #      for m >= 11, (m + 1)*s >= 12 * 19/100 = 57/25 > 2 so 2*s - (m + 1)*s^2 < 0.
+    #    - On C_5 = (S, J_c, y, J_d), C_5 \ {S} has colors (Q, P, Q, P)? Wait: C_5 = (S, P, Q, P, Q) or
+    #      ordered from S: (S, v1=P, v2=Q, v3=P, v4=Q) — wait: v1 and v4 are S-adjacent of the SAME
+    #      color! Specifically, C_5 = (S, c=P, J_c=Q, y=P, J_d=Q, d=P) has length 6; for length 5,
+    #      C_5 = (S, c=P, J_c=Q, J_d=P?? No! 5 vertices: v0=S, v1=P, v2=Q, v3=Q?? NO! Alternating on 4
+    #      vertices v1, v2, v3, v4 MUST have v1 and v4 of OPPOSITE colors: v1=P, v2=Q, v3=P, v4=Q!!).
+    assert F(1, 16) + F(6 - 9, 16) == F(-2, 16) < 0
+    assert 2 * F(19, 100) - 10 * F(19, 100) ** 2 == F(19, 1000) < F(1, 44)
+    assert 12 * F(19, 100) == F(57, 25) > 2
     for m_odd in (9, 11, 13, 15):
         L_m = F(m_odd + 2)
-        xb_m = F(m_odd + 1, 2)
-        rad_m = F(1) - xb_m / (2 * L_m)
-        s_m = (F(1) - F(isqrt(down_d(rad_m * SCALE_D)), SCALE_D)) / (2 * xb_m)
-        # Wait: smaller root of xb_m * s^2 - s + 1/(8*L_m) = 0 is (1 - sqrt(1 - xb_m/(2*L_m)))/(2*xb_m)?
-        # Check Paper II dia:high on (C_5, C_m): Y_5 + Y_m <= (m + 3) + 2*s - (m + 1)*s^2 for 0 < s <= 1/4!
-        # Exceeding m + 3 + 1/(4*(m + 2)) requires 2*s - (m + 1)*s^2 > 1/(4*(m + 2)),
-        # i.e. ((m + 1)*s - 1)^2 < 1 - (m + 1)/(4*(m + 2))!
         rad2 = F(1) - F(m_odd + 1, 4 * (m_odd + 2))
         s_ub_m = (F(1) + root_up(rad2)) / (m_odd + 1)
         assert s_ub_m <= F(19, 100)
@@ -1000,13 +1029,26 @@ def verify_q2_mixed_algebra_and_all_ge7(mutate_heff: bool = False) -> dict:
 # Section 4: Mixed Pentagon Phase Transition (3*nu > T + T_{>=7}) & B_2 + C_N
 # ============================================================================
 
+def b2_four_site_table(s: F) -> list:
+    """Return 4x4 admissible Ptolemaic table on {0,1,2,3} with d(0,3)=d(1,2)=2*s^2, d_cross=1-s^2."""
+    assert F(0) <= s <= F(1, 2)
+    din = 2 * s * s
+    dcr = F(1) - s * s
+    return [
+        [F(0), dcr, dcr, din],
+        [dcr, F(0), din, dcr],
+        [dcr, din, F(0), dcr],
+        [din, dcr, dcr, F(0)],
+    ]
+
+
 def verify_mixed_pentagon_phase_transition(claimed_b2_c7: F = F(729, 52)) -> dict:
-    """Certify B_2 + C_N strict slackness and the 3*nu > T + T_{>=7} phase transition."""
-    # 1. Verify B_2 = {(0,1,2,3,4), (1,3,0,2,5)} is incompatible and attains 8 on (8, 0, 0)
+    """Certify B_2 4-site exceedance, two-regime B_2 + C_N exact value, exhaustive 3-site
+    incompatible (C_5, C_5) defect >= 2, and G_4 five-site / all-site bounds."""
+    # 1. Verify B_2 = {(0,1,2,3,4), (1,3,0,2,5)} attains 8 on (8, 0, 0) AND exceeds 8*D on 4 sites!
     b2_c1 = (0, 1, 2, 3, 4)
     b2_c2 = (1, 3, 0, 2, 5)
     assert not is_odd_cycle_pair_compatible(6, b2_c1, b2_c2)
-    # Cut {0, 3, 5} vs {1, 2, 4} puts 4 edges of each pentagon across A-B (profile (8, 0, 0))
     b2_map = [0, 1, 1, 0, 1, 0]
     t_cut = three_site_table(F(0))
     b2_val = sum(
@@ -1016,11 +1058,100 @@ def verify_mixed_pentagon_phase_transition(claimed_b2_c7: F = F(729, 52)) -> dic
     )
     assert b2_val == F(8)
 
-    # 2. Verify B_2 + C_N common-diameter optimum N + 7 + 1/(4*(N + 6)) < Q_2(N + 10, 3, 1)
-    for N in (5, 7, 9, 11, 15):
+    # Verify the 4-site B_2 table (identifying 4 -> 1, 5 -> 0) at s = 1/26 (and sample s in (0, 1/2]):
+    for s_test in (F(1, 26), F(1, 20), F(1, 4)):
+        d4_b2 = b2_four_site_table(s_test)
+        check_pseudometric_and_ptolemy(d4_b2)
+        for w0, w1, w2, w3 in ((F(1), F(1), F(1), F(1)), (F(2), F(5), F(3), F(7)), (F(4), F(1), F(0), F(2))):
+            w = (w0, w1, w2, w3)
+            quad = sum(w) ** 2 - 4 * sum(
+                w[i] * w[j] * d4_b2[i][j] for i in range(4) for j in range(i + 1, 4)
+            )
+            sos = (
+                (F(1) - 2 * s_test * s_test) * ((w0 + w3) - (w1 + w2)) ** 2
+                + 2 * s_test * s_test * (w0 - w3) ** 2
+                + 2 * s_test * s_test * (w1 - w2) ** 2
+            )
+            assert quad == sos and quad >= 0
+            if w == (F(1), F(1), F(1), F(1)):
+                assert quad == F(0)
+        map4 = [0, 1, 2, 3, 1, 0]
+        y_b2_4 = sum(
+            d4_b2[map4[cyc[k]]][map4[cyc[(k + 1) % 5]]]
+            for cyc in (b2_c1, b2_c2)
+            for k in range(5)
+        )
+        D_test = F(1) - s_test * s_test
+        assert y_b2_4 == 8 * D_test + 4 * s_test * s_test
+        if s_test == F(1, 26):
+            assert y_b2_4 == F(5404, 676) == 8 * D_test + F(4, 676)
+
+    # 2. Exhaustively classify ALL edge-disjoint incompatible (C_5, C_5) pairs and verify
+    #    m(C_1) + c(C_1) + m(C_2) + c(C_2) >= 2 across ALL 3^{|V|} 3-colorings {0=A, 1=B, 2=S}!
+    c1_e5 = {(min(C5_BASE[k], C5_BASE[(k + 1) % 5]), max(C5_BASE[k], C5_BASE[(k + 1) % 5])) for k in range(5)}
+    incomp_c5c5_reps = {}
+    for k_sh in range(0, 6):
+        nv5 = 10 - k_sh
+        for sh_sub in itertools.combinations(range(5), k_sh):
+            v_c2 = list(sh_sub) + list(range(5, nv5))
+            fv = v_c2[0]
+            for pr in itertools.permutations(v_c2[1:]):
+                if pr[0] > pr[-1]:
+                    continue
+                if [v for v in (fv,) + pr if v >= 5] != list(range(5, nv5)):
+                    continue
+                c2_5 = (fv,) + pr
+                c2_e5 = {(min(c2_5[k], c2_5[(k + 1) % 5]), max(c2_5[k], c2_5[(k + 1) % 5])) for k in range(5)}
+                if c1_e5 & c2_e5:
+                    continue
+                comp5 = is_odd_cycle_pair_compatible(nv5, C5_BASE, c2_5)
+                if k_sh <= 3:
+                    assert comp5
+                if not comp5:
+                    sig5 = canonical_graph_signature(nv5, C5_BASE, c2_5)
+                    incomp_c5c5_reps.setdefault(sig5, (nv5, c2_5))
+    # Exactly 2 non-isomorphic edge-disjoint incompatible (C_5, C_5) pairs: K_5 (nv=5) and B_2 (nv=6)
+    assert len(incomp_c5c5_reps) == 2
+    for nv5, c2_5 in incomp_c5c5_reps.values():
+        for col in itertools.product((0, 1, 2), repeat=nv5):
+            tot_defect = 0
+            for cyc in (C5_BASE, c2_5):
+                mono = 0
+                w_as = 0
+                w_bs = 0
+                for k in range(5):
+                    ca, cb = col[cyc[k]], col[cyc[(k + 1) % 5]]
+                    if ca == cb:
+                        mono += 1
+                    elif {ca, cb} == {0, 2}:
+                        w_as += 1
+                    elif {ca, cb} == {1, 2}:
+                        w_bs += 1
+                assert (w_as + w_bs) % 2 == 0
+                r_ind = 1 if mono == 0 else 0
+                if r_ind == 1:
+                    assert w_as >= 1 and w_bs >= 1
+                c_exc = (w_as + w_bs) // 2 - r_ind
+                assert c_exc >= 0
+                tot_defect += mono + c_exc
+            assert tot_defect >= 2
+
+    # 3. Verify two-regime exact value kappa_P(B_2 + C_N) = N + 7 + 1/(4*(N + 6)) < Q_2(N + 10, 3, 1)
+    #    for odd N = 2*j + 1 >= 7 (j >= 3):
+    assert F(16) - (F(1, 20)) == F(319, 20)
+    for N in (7, 9, 11, 15):
+        j = (N - 1) // 2
+        z_mass = N + 6
+        x_mass = z_mass - j
+        assert z_mass == 2 * j + 7 and x_mass == j + 7
+        # Mixed mass delta-coefficient in b > D regime: (19/14)*x^2 - 8*z > 0
+        assert 19 * x_mass * x_mass - 112 * z_mass == 19 * j * j + 42 * j + 147 > 0
+        assert F(19 * x_mass * x_mass, 14 * z_mass) > F(8)
+        if N == 7:
+            assert F(19 * x_mass * x_mass, 14 * z_mass) == F(950, 91) > F(8)
+
         s_opt = F(1, 2 * (N + 6))
         sharp_val = F(N + 7) + F(1, 4 * (N + 6))
-        # Verify 3-site profile (N + 6, 1, 1) at u = s_opt attains sharp_val
         t3 = three_site_table(s_opt)
         check_pseudometric_and_ptolemy(t3)
         attained = F(N + 6) * t3[0][1] + F(1) * t3[0][2] + F(1) * t3[1][2]
@@ -1032,20 +1163,27 @@ def verify_mixed_pentagon_phase_transition(claimed_b2_c7: F = F(729, 52)) -> dic
             assert q2_val == F(169, 12)
             assert sharp_val < F(8) + (F(6) + F(1, 20)) < q2_val
 
-    # 3. Verify forced pure-pentagon pair lower bound p >= max(0, 3*nu - T - T_{>=7})
-    #    Contrast (T_5=2, T_7=2, T=4, nu=2) [p_min = 0, Q_2 = 361/18 attained by 2*(C_5 U C_7)]
-    #    with     (T_5=3, T_7=1, T=4, nu=2) [p_min = 1, B_2 U (C_5 U C_7) attains 1225/68 < Q_2 = 289/16]
+    # 4. Verify forced pure-pentagon pair lower bound p >= max(0, 3*nu - T - T_{>=7}) and G_4 bounds:
+    #    1225/68 = L_5(G_4) <= kappa_P(G_4) <= 8 + 361/36 = 649/36 < 289/16 = Q_2(22, 4, 2)
     assert max(F(0), 3 * F(2) - F(4) - F(2)) == F(0)
     assert q2_bound(F(24), F(4), F(2)) == F(361, 18) == 2 * F(361, 36)
 
     p_min_forced = max(F(0), 3 * F(2) - F(4) - F(1))
     assert p_min_forced == F(1)
-    # Profile of B_2 (8,0,0) + (C_5 U C_7) (9,1,1) is (17, 1, 1) -> 18 + 1/(4*17) = 1225/68
     t3_17 = three_site_table(F(1, 34))
     val_17 = F(17) * t3_17[0][1] + t3_17[0][2] + t3_17[1][2]
+    g4_subadd_ub = F(8) + F(361, 36)
+    g4_q2 = q2_bound(F(22), F(4), F(2))
     assert val_17 == F(1225, 68)
-    assert val_17 < q2_bound(F(22), F(4), F(2)) == F(289, 16)
-    return {"b2_c7_sharp": claimed_b2_c7, "b2_c5c7_forced_pair_opt": val_17}
+    assert g4_subadd_ub == F(649, 36)
+    assert g4_q2 == F(289, 16)
+    assert val_17 < g4_subadd_ub < g4_q2
+    return {
+        "b2_c7_sharp": claimed_b2_c7,
+        "g4_l5_exact": val_17,
+        "g4_all_site_ub": g4_subadd_ub,
+        "incomp_c5c5_classes": len(incomp_c5c5_reps),
+    }
 
 
 # ============================================================================
@@ -1151,22 +1289,32 @@ def verify_q1_rigidity_and_strictness(
         assert (yp * xq + yq * xp) - F(99, 100) * (xp + xq) == -F(8, 5) * xp * xq
 
     # 4. Verify strict interval expansion [L - 1/2000, U + 1/2000] on all 600 heptagon intervals
-    for i in range(500, 1100):
-        L_lo = max(F(5), F(i, 100) - F(1, 2000))
-        U_hi = F(i + 1, 100) + F(1, 2000)
-        p_strict = param_mixed_ge7(L_lo, U_hi, force_heptagon_only=True)
-        assert check_short_interval(L_lo, U_hi, p_strict) is True
-        assert check_long_interval(L_lo, U_hi, p_strict) is True
+    if not mutate_four_site_sx and not mutate_four_site_ax and step2_mono_cap == F(81, 128):
+        for i in range(500, 1100):
+            L_lo = max(F(5), F(i, 100) - F(1, 2000))
+            U_hi = F(i + 1, 100) + F(1, 2000)
+            p_strict = param_mixed_ge7(L_lo, U_hi, force_heptagon_only=True)
+            assert check_short_interval(L_lo, U_hi, p_strict) is True
+            assert check_long_interval(L_lo, U_hi, p_strict) is True
+        pent_res = verify_all_13538_pentagon_leaves()
+        assert pent_res["total_pentagon_leaves"] == 13538
+    else:
+        pent_res = {"total_pentagon_leaves": 0}
 
-    return {"b3_attained": b3_sum, "heptagon_strict_intervals": 600}
+    return {
+        "b3_attained": b3_sum,
+        "heptagon_strict_intervals": 600,
+        **pent_res,
+    }
 
 
 # ============================================================================
-# Section 6: Full Suite Runner & 8-Mutation Self-Test
+# Section 6: Full Suite Runner & 9-Mutation Self-Test
 # ============================================================================
 
 def run_all_verifications() -> dict:
-    ast_info = enforce_zero_floating_point(Path(__file__).resolve())
+    here = Path(__file__).resolve()
+    ast_info = enforce_zero_floating_point([here, here.with_name("verify_pentagon_13538_leaves.py")])
     r_c5c7 = verify_c5c7_classification_and_bounds()
     r_q2 = verify_q2_mixed_algebra_and_all_ge7()
     r_phase = verify_mixed_pentagon_phase_transition()
@@ -1191,13 +1339,29 @@ def expect_mutation_rejected(name: str, fn) -> None:
 def run_selftest() -> None:
     print("[1/2] Running full zero-floating-point exact rational verification suite...")
     summary = run_all_verifications()
-    print(f"      AST audit: {summary['ast']['ast_nodes']} nodes, 0 forbidden literals/identifiers.")
-    print(f"      (C_5, C_7): {summary['c5c7']['non_isomorphic_incompatible_c5c7']} classes, max = {summary['c5c7']['exact_max_c5c7']}.")
-    print(f"      Theorem Q2-I: {summary['q2_ge7']['intervals_verified_ge7']} intervals + [15, inf), min_047_margin = {summary['q2_ge7']['min_047_margin']}.")
-    print(f"      Mixed phase transition: B_2 + C_7 = {summary['mixed_phase']['b2_c7_sharp']}, forced-pair opt = {summary['mixed_phase']['b2_c5c7_forced_pair_opt']}.")
-    print(f"      Question 1 rigidity: B_3 = {summary['q1_rigidity']['b3_attained']}, {summary['q1_rigidity']['heptagon_strict_intervals']} strict heptagon intervals.")
+    print(
+        f"      AST audit: {summary['ast']['modules_checked']} modules, "
+        f"{summary['ast']['ast_nodes']} nodes, 0 forbidden literals/identifiers."
+    )
+    print(
+        f"      (C_5, C_7): {summary['c5c7']['non_isomorphic_incompatible_c5c7']} classes, "
+        f"max = {summary['c5c7']['exact_max_c5c7']}."
+    )
+    print(
+        f"      Theorem Q2-I: {summary['q2_ge7']['intervals_verified_ge7']} intervals + [15, inf), "
+        f"min_047_margin = {summary['q2_ge7']['min_047_margin']}."
+    )
+    print(
+        f"      Mixed phase transition: B_2 + C_7 = {summary['mixed_phase']['b2_c7_sharp']}, "
+        f"L_5(G_4) = {summary['mixed_phase']['g4_l5_exact']} <= kappa_P(G_4) <= {summary['mixed_phase']['g4_all_site_ub']}."
+    )
+    print(
+        f"      Question 1 rigidity: B_3 = {summary['q1_rigidity']['b3_attained']}, "
+        f"{summary['q1_rigidity']['heptagon_strict_intervals']} strict heptagon intervals, "
+        f"{summary['q1_rigidity']['total_pentagon_leaves']} pentagon leaves verified."
+    )
 
-    print("[2/2] Testing 8 planted mathematical mutations...")
+    print("[2/2] Testing 9 planted mathematical mutations...")
 
     # Mutation 1: Under-cover an edge weight in Pair #2's Farkas certificate
     def mut1():
@@ -1238,6 +1402,10 @@ def run_selftest() -> None:
     def mut8():
         verify_q1_rigidity_and_strictness(step2_mono_cap=F(2, 3))
 
+    # Mutation 9: Perturb pentagon triple ceiling 121/10 -> 120/10 in bundled 027 certificates
+    def mut9():
+        verify_all_13538_pentagon_leaves(mutate_027=True)
+
     mutations = [
         ("M1_farkas_dual_undercover", mut1),
         ("M2_false_c5c7_ceiling_10", mut2),
@@ -1247,17 +1415,18 @@ def run_selftest() -> None:
         ("M6_four_site_ptolemy_violation", mut6),
         ("M7_four_site_copositivity_violation", mut7),
         ("M8_step2_monochromatic_cap_2_3", mut8),
+        ("M9_pentagon_027_ceiling_12", mut9),
     ]
     for m_name, m_fn in mutations:
         expect_mutation_rejected(m_name, m_fn)
         print(f"      [REJECTED] {m_name}")
 
-    print("SELFTEST PASSED: all exact rational certificates verified and all 8 planted mutations rejected.")
+    print("SELFTEST PASSED: all exact rational certificates verified and all 9 planted mutations rejected.")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Zero-floating-point rational verifier for Ptolemaic cycle packings.")
-    parser.add_argument("--selftest", action="store_true", help="Run full verification plus 8 planted mutation checks.")
+    parser.add_argument("--selftest", action="store_true", help="Run full verification plus 9 planted mutation checks.")
     args = parser.parse_args()
     if args.selftest:
         run_selftest()

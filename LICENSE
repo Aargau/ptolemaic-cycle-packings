@@ -13,4 +13,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 Note: The manuscript files in `paper/` are distributed under CC BY 4.0, while all
-verification code and Lean 4 formalizations are licensed under Apache-2.0.
+verification code, certificate archives, and Lean 4 formalizations are licensed
+under Apache-2.0 (see `NOTICE` and `verifiers/LICENSE-Apache-2.0.txt` for the full
+Apache-2.0 license text and upstream attribution notices).
