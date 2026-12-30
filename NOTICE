@@ -1,0 +1,45 @@
+Ptolemaic Cycle Packings — Verification Suite and Formalization
+Copyright 2026 Justin Bronder (Corabo Inc., San Jose, CA)
+
+This product includes verification code and exact rational certificate data
+adapted from:
+
+  Przemysław Lepiarz, "Sharp Ptolemaic bounds for fractional packings of
+  incompatible cycles" (hexagon:2612.10141v1, repository release v4.0,
+  December 2026), https://github.com/przemeqq/quantum-network
+  Copyright 2026 Przemysław Lepiarz
+  Licensed under the Apache License, Version 2.0 (Apache-2.0).
+
+Summary of Adapted Upstream Components and Modifications (Apache-2.0 §4(b)):
+1. `verifiers/verify_ptolemaic_cycle_packings.py`:
+   - Adapts the exact integer/rational rounding helpers (`down_d`, `up_d`,
+     `root_up`, `pos_part`, `quad_mass`, `quad_minimum`) and the heptagon
+     local obstruction checkers (`param_mixed_ge7` in heptagon mode,
+     `check_short_interval`, `check_long_interval`) from
+     `paper/v4.0/data/049-wiele-siedem/sprawdz.py`, as well as the `L >= 7`
+     rim/path rational checks from `016-dziewiec/sprawdz.py` and
+     `047-wiele-nieparzyste/sprawdz.py`.
+   - Modified by Justin Bronder (2026) to add: AST zero-float enforcement;
+     exhaustive 8-class `(C_5, C_7)` isomorphism classification and Farkas
+     dual certificates; the global mixed-length scale parameter and new
+     two-interior-`Q` checker (`check_two_mid_interval`) across 1,005
+     intervals on `[5, 15.05]` for arbitrary mixed odd cycle lengths `n_C >= 7`;
+     mixed-pentagon phase-transition, 4-site `B_2`, and exhaustive 3-site
+     defect verification; 4-site `{A, B, S, X}` SOS/Ptolemy and Universal
+     Step 2 / `B_3` rigidity checks; outward-expanded strictness checks on
+     all 600 heptagon intervals; integration with the 13,538-leaf pentagon
+     rigidity suite; and planted falsehood mutation self-tests.
+2. `verifiers/verify_pentagon_13538_leaves.py` and
+   `verifiers/pentagon_13538_certificates.json.xz`:
+   - Adapts the exact rational certificate checkers and certificate trees from
+     `027-trzy-pieciokaty`, `031-blokady` (`t = 9`), `034-sciezka-trzy`,
+     `036-dlugie-greedy`, `043-wybor` (`t = 9`), `060-piec-ciagle`,
+     `064-piec-styczna`, `077-piec-srednica`, and `079-piec-krotkie` in
+     `https://github.com/przemeqq/quantum-network` (`v4.0`).
+   - Modified by Justin Bronder (2026) to consolidate all `13,538` pentagon
+     certificate leaves (`108 + 1,568 + 150 + 9,614 + 608 + 1,490`) and the
+     `077` polynomial checks into a standalone zero-float stdlib module with
+     AST zero-float enforcement, strict equality-exclusion assertions on
+     `027`, `079`, `031`, and `043` (at `delta >= 141/70756`), and added exact
+     rational active-basis Farkas dual certificates proving `delta = 0` and
+     `min_{C in B} e_C = 0` on all 65 boundary leaves of `060` and `064`.

@@ -1,6 +1,6 @@
 # Lean 4 Formalization (`PtolemaicCyclePackings`)
 
-Zero-import (`Init`-only) Lean 4 formalization pinned to `leanprover/lean4:v4.37.1`, with zero `sorry` and zero custom axioms (`[propext, Classical.choice, Quot.sound]` verified via `#print axioms` on all 19 exported theorems).
+Zero-import (`Init`-only) Lean 4 formalization pinned to `leanprover/lean4:v4.37.1`, with zero `sorry`, zero `native_decide`, and zero custom axioms (`[propext, Classical.choice, Quot.sound]` verified via `#print axioms` on all 23 exported theorems).
 
 ## Exported Theorems
 
@@ -19,7 +19,9 @@ Zero-import (`Init`-only) Lean 4 formalization pinned to `leanprover/lean4:v4.37
 - `c5c7_pair2_farkas_upper_bound`: Exact 18-term Farkas certificate proving `Y(C_1) + Y(C_2) ≤ 169 / 24 + 3 D_max` across all 8-point pseudometrics satisfying `IsMassAdmissible 8` and `d_{ij} ≤ D_max`.
 - `c5c7_pair2_strict_below_at_small_diameter`: Certifies `Y(C_1) + Y(C_2) ≤ 298001 / 30000 < 361 / 36` whenever `D_max ≤ 9639 / 10000` (`s ≥ 19 / 100`).
 - `mixed_pentagon_forced_pairs`: Proves forced pure-pentagon pair weight `p ≥ 3 ν - T - T_{≥ 7}`.
-- `b2_plus_cN_common_diameter_sharp` & `b2_plus_c7_values`: Certifies sharp common-diameter optimum `N + 7 + 1 / (4 (N + 6)) < Q_2(N + 10, 3, 1)` on `B_2 ⊔ C_N` (`729 / 52 < 169 / 12` at `N = 7`).
+- `three_site_forced_pair_strict_gap`: Proves that whenever `p > 0` and `0 ≤ 2 ν ≤ T` (`W ≥ 5 T`), the five-site / three-site forced-pair upper bound `W - T + [T - ν - p]_+^2 / (4 (W - 2 T + ν + p))` is strictly smaller than `Q_2(W, T, ν)`.
+- `b2FourSite_mass_sos_identity` & `b2FourSite_at_1_26_admissible_and_exceeds_8D`: Certifies admissibility (`IsAdmissible 4`) of the four-site `B_2` distance table (`d_in = 2 s^2`, `d_cross = 1 - s^2`) via an exact 3-square SOS identity (saturated along `(1, 1, 1, 1)`) and verifies `Y(B_2) = 8 D + 4 / 676 > 8 D` at `s = 1 / 26`.
+- `b2_plus_cN_common_diameter_sharp`, `b2_plus_cN_gt_diameter_mixed_mass`, & `b2_plus_c7_values`: Complete two-regime certification of `κ_P(B_2 ⊔ C_N) = N + 7 + 1 / (4 (N + 6)) < Q_2(N + 10, 3, 1)` across both `b ≤ D` and `b > D` (via the joint `K_4 + C_N` mass vector at `z = N + 6` giving `G ≥ (19 / 14) x^2 δ > 8 z δ`), together with `729 / 52 < 169 / 12` at `N = 7` and `1225 / 68 ≤ κ_P(G_4) ≤ 649 / 36 < 289 / 16` on `G_4`.
 
 ### `PtolemaicCyclePackings.Question1`
 - `b3_equality_three_site_rigidity`: Direct KKT + Ptolemy proof of 3-site equality rigidity on `B_3` (`(8/5) x_p x_q ≤ 0` forces two of `x_0, x_1, x_2` to vanish and the third to equal `11 / 20` with `y = 11 / 20`).

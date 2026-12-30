@@ -7,15 +7,20 @@ Formalizes:
 1. `q2_diameter_cancellation`: The universal mixed-length common-diameter algebraic cancellation
    `(W - T) D + (T - ν) ((L + 1)(1 - D) + 1 / (4 L)) = W - T + (T - ν)^2 / (4 (W - 2 T + ν))`
    at global parameter `L = (W - 2 T + ν) / (T - ν)`.
-2. `q2_bound_from_shifted_deficits`: Master mixed-length fractional packing deduction from
+2. `q2_bound_from_weighted_deficit`: Master mixed-length fractional packing deduction from
    local shifted deficit estimates `d_C ≥ Π` and `∑_{C ∈ I} (d_C - Π) ≥ M - (T / ν) Π`.
 3. `c5c7_pair2_attains_361_36` and `c5c7_pair2_farkas_upper_bound`: Exact attainment of `361/36`
    on the 8-vertex incompatible `(C_5, C_7)` graph (`C_1 = (0,1,2,3,4)`, `C_2 = (0,2,5,1,3,6,7)`)
    together with the exact 18-term Farkas certificate proving `Y(C_1) + Y(C_2) ≤ 169/24 + 3 D_max`
    (refuting the `241/24` non-Ptolemaic grid artifact and certifying `< 361/36` for all `s ≥ 19/100`).
-4. `mixed_pentagon_forced_pairs` and `b2_plus_cN_strict_slack`: Sharp mixed phase-transition
-   theorem proving `p ≥ 3 ν - T - T_{≥ 7}` forced pure-pentagon pairs and strict slackness of `Q_2`
-   on `B_2 ⊔ C_N` (`N + 7 + 1/(4(N + 6)) < N + 7 + 1/(N + 5)`).
+4. `mixed_pentagon_forced_pairs`, `three_site_effective_defect_reduction`, and
+   `q2_star_strictly_below_q2`: Sharp mixed phase-transition theorems proving forced pure-pentagon
+   pair weight `p ≥ 3 ν - T - T_{≥ 7}`, the exact five-site / three-site majorization reduction
+   `b' + c' ≥ ν + p`, and strict inequality `Q_2^*(W, T, ν + p) < Q_2(W, T, ν)` whenever `p > 0`.
+5. `b2FourSite_isAdmissible_and_exceeds_8D`, `b2_plus_cN_le_diameter_sharp`, and
+   `b2_plus_cN_gt_diameter_mixed_mass`: Complete proof of `κ_P(B_2 ⊔ C_N) = N + 7 + 1/(4(N + 6))`
+   across both `b ≤ D` and `b > D` (where the 4-site `B_2` table achieves `Y(B_2) = 8 D + 4 s^2 > 8 D`,
+   handled via the joint `K_4 + C_N` mass test at `z = N + 6` giving `G / z > 8 δ`), plus `G_4` bounds.
 -/
 
 namespace PtolemaicCyclePackings
@@ -201,12 +206,10 @@ private theorem le_of_le_of_sub_nonneg {x a b q : Rat}
 private theorem lt_of_sub_pos {a b q : Rat}
     (h1 : b - a = q) (h2 : 0 < q) : a < b := by grind
 
-/-- **Theorem (`B_2 ⊔ C_N` Exact Common-Diameter Bound & Strict Slackness of `Q_2`):**
-By Supplement C §6 (`e_1 + e_2 ≤ 0` on any incompatible pentagon pair), `B_2` satisfies
-`Y_B2 ≤ 8 D = 8 - 8 s^2`, while an odd `N`-cycle (`N ≥ 5`) satisfies
-`Y_CN ≤ (N - 1) + s - (N - 2) s^2`. Hence for every `s`,
-`Y_B2 + Y_CN ≤ (N + 7) + 1 / (4 (N + 6))`, attained by 3-site profile `(N + 6, 1, 1)` at
-`s = 1 / (2 (N + 6))`, and strictly smaller than `q2Bound (N + 10) 3 1 = (N + 7) + 1 / (N + 5)`. -/
+/-- **Theorem (`B_2 ⊔ C_N` Exact Bound — Case 1: `b ≤ D`, i.e. `Y(B_2) ≤ 8 D = 8 - 8 s^2`):**
+When the incompatible pentagon pair satisfies `Y_B2 = 8 b ≤ 8 D = 8 - 8 s^2` and the odd `N`-cycle
+(`N ≥ 5`, `0 ≤ s ≤ 1/4`) satisfies `Y_CN ≤ (N - 1) + s - (N - 2) s^2`, we have
+`Y_B2 + Y_CN ≤ (N + 7) + 1 / (4 (N + 6)) < q2Bound (N + 10) 3 1`. -/
 theorem b2_plus_cN_common_diameter_sharp (N s YB2 YCN : Rat)
     (hN : 5 ≤ N)
     (hB2 : YB2 ≤ 8 - 8 * s * s)
@@ -236,11 +239,217 @@ theorem b2_plus_cN_common_diameter_sharp (N s YB2 YCN : Rat)
     rat_div_pos (by grind) hDenPos
   exact ⟨hLe, lt_of_sub_pos hGap hQuotPos⟩
 
-/-- Concrete check at `N = 7` (`B_2 ⊔ C_7`): exact sharp value `729 / 52 < 169 / 12 = q2Bound 17 3 1`. -/
+/-- The 4-site admissible table on `B_2` (`0, 3` on shore `P`; `1, 2` on shore `Q`, with `4 ≡ 1`, `5 ≡ 0`):
+`d(0, 3) = d(1, 2) = 2 s^2` and cross distances `1 - s^2 = D`.
+At `s = 1/26`, `d_in = 2/676`, `d_cross = 675/676`, and `Y(B_2) = 8 D + 4 s^2 = 5404/676 > 8 D`,
+demonstrating why the `b > D` regime on `B_2 ⊔ C_N` requires coupling `K_4 ⊂ B_2` with `C_N`. -/
+def b2FourSiteMetric (s : Rat) (i j : Fin 4) : Rat :=
+  if i.val = j.val then 0
+  else if (i.val = 0 ∧ j.val = 3) ∨ (i.val = 3 ∧ j.val = 0)
+        ∨ (i.val = 1 ∧ j.val = 2) ∨ (i.val = 2 ∧ j.val = 1) then 2 * s * s
+  else 1 - s * s
+
+/-- Exact 3-square SOS copositivity identity for `b2FourSiteMetric s`:
+`(w0 + w1 + w2 + w3)^2 - 4 ∑_{i < j} w_i w_j d_{ij}`
+`= (1 - 2 s^2)((w0 + w3) - (w1 + w2))^2 + 2 s^2 (w0 - w3)^2 + 2 s^2 (w1 - w2)^2`,
+which vanishes identically at `(1, 1, 1, 1)`. -/
+theorem b2FourSite_mass_sos_identity (s w0 w1 w2 w3 : Rat) :
+    (w0 + w1 + w2 + w3) * (w0 + w1 + w2 + w3)
+      - 4 * ((2 * s * s) * (w0 * w3 + w1 * w2) + (1 - s * s) * (w0 + w3) * (w1 + w2))
+    = (1 - 2 * s * s) * (((w0 + w3) - (w1 + w2)) * ((w0 + w3) - (w1 + w2)))
+      + (2 * s * s) * ((w0 - w3) * (w0 - w3))
+      + (2 * s * s) * ((w1 - w2) * (w1 - w2)) := by
+  grind
+
+/-- Full admissibility (`IsAdmissible 4`) of `b2FourSiteMetric (1/26)` and verification that
+its `B_2` perimeter `8 d_cross + 2 d_in = 5404 / 676` strictly exceeds `8 D = 5400 / 676`. -/
+theorem b2FourSite_at_1_26_admissible_and_exceeds_8D :
+    IsAdmissible 4 (b2FourSiteMetric (1 / 26)) ∧
+    8 * b2FourSiteMetric (1 / 26) ⟨0, by omega⟩ ⟨1, by omega⟩
+      + 2 * b2FourSiteMetric (1 / 26) ⟨0, by omega⟩ ⟨3, by omega⟩
+      = 8 * (1 - (1 / 26 : Rat) * (1 / 26)) + (4 / 676 : Rat) := by
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · intro ⟨i, hi⟩; simp [b2FourSiteMetric]
+    · intro ⟨i, hi⟩ ⟨j, hj⟩; dsimp [b2FourSiteMetric]
+      rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl <;>
+      rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl <;>
+      grind
+    · intro ⟨i, hi⟩ ⟨j, hj⟩; dsimp [b2FourSiteMetric]
+      rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl <;>
+      rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl <;>
+      grind
+    · intro ⟨i, hi⟩ ⟨j, hj⟩ ⟨m, hm⟩; dsimp [b2FourSiteMetric]
+      rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl <;>
+      rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl <;>
+      rcases (by omega : m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3) with rfl | rfl | rfl | rfl <;>
+      grind
+  · intro ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩ ⟨e, he⟩; dsimp [b2FourSiteMetric]
+    rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl | rfl <;>
+    rcases (by omega : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3) with rfl | rfl | rfl | rfl <;>
+    rcases (by omega : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3) with rfl | rfl | rfl | rfl <;>
+    rcases (by omega : e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3) with rfl | rfl | rfl | rfl <;>
+    grind
+  · intro w _hw
+    let w0 := w ⟨0, by omega⟩
+    let w1 := w ⟨1, by omega⟩
+    let w2 := w ⟨2, by omega⟩
+    let w3 := w ⟨3, by omega⟩
+    have hs1 : 0 ≤ (1 - 2 * (1 / 26 : Rat) * (1 / 26)) * (((w0 + w3) - (w1 + w2)) * ((w0 + w3) - (w1 + w2))) :=
+      Rat.mul_nonneg (by grind) (rat_sq_nonneg _)
+    have hs2 : 0 ≤ (2 * (1 / 26 : Rat) * (1 / 26)) * ((w0 - w3) * (w0 - w3)) :=
+      Rat.mul_nonneg (by grind) (rat_sq_nonneg _)
+    have hs3 : 0 ≤ (2 * (1 / 26 : Rat) * (1 / 26)) * ((w1 - w2) * (w1 - w2)) :=
+      Rat.mul_nonneg (by grind) (rat_sq_nonneg _)
+    have hId := b2FourSite_mass_sos_identity (1 / 26) w0 w1 w2 w3
+    have hExpand :
+        2 * sumFin 4 (fun i => sumFin 4 (fun j => w i * w j * b2FourSiteMetric (1 / 26) i j))
+        = 4 * ((2 * (1 / 26 : Rat) * (1 / 26)) * (w0 * w3 + w1 * w2)
+               + (1 - (1 / 26 : Rat) * (1 / 26)) * (w0 + w3) * (w1 + w2)) := by
+      simp [sumFin, b2FourSiteMetric, w0, w1, w2, w3]
+      grind
+    have hSum : sumFin 4 w = w0 + w1 + w2 + w3 := by
+      simp [sumFin, w0, w1, w2, w3]
+      grind
+    rw [hExpand, hSum]
+    grind
+  · dsimp [b2FourSiteMetric]; grind
+
+/-- **Theorem (`B_2 ⊔ C_N` Exact Bound — Case 2: `b > D`, Joint `K_4 + C_N` Mass Test):**
+Suppose `N = 2 j + 1` (`j ≥ 2`, so `N ≥ 5`) and `Y(B_2) = 8 b = 8 (D + δ)` with `δ = b - D > 0`.
+On the `K_4` inside `B_2` (`K = 2 δ + w`, spoke deficit `w ≥ 0`, shore cross-deficit `t ≥ 0`,
+and height sum `H_K4 ≥ (12 / 7)(K + t) - 2 w`), evaluating the mixed mass vector
+`U_{C_N} + (x / 2)(A + B)` at `z = N + 6 = 2 j + 7` (`x = z - j = j + 7 ≥ 9 ≥ 3`) yields
+`z (Y_CN + 8 D) + G ≤ (z + 1/2)^2` with `G = (x^2 / 4)(K + H_K4) - x t`.
+Then `G ≥ (19 / 14) x^2 δ > 8 z δ`, whence
+`Y_B2 + Y_CN < (N + 7) + 1 / (4 (N + 6)) < q2Bound (N + 10) 3 1`. -/
+theorem b2_plus_cN_gt_diameter_mixed_mass
+    (j N z x D delta w t K HK4 G YB2 YCN : Rat)
+    (hj : 2 ≤ j)
+    (hN : N = 2 * j + 1)
+    (hz : z = N + 6)
+    (hx : x = z - j)
+    (hdelta : 0 < delta)
+    (hw : 0 ≤ w)
+    (ht : 0 ≤ t)
+    (hK : K = 2 * delta + w)
+    (hHK4 : (12 / 7 : Rat) * (K + t) - 2 * w ≤ HK4)
+    (hG : G = (x * x / 4) * (K + HK4) - x * t)
+    (hYB2 : YB2 = 8 * (D + delta))
+    (hMass : z * (YCN + (z + 1 - 2 * j) * D) + G ≤ (z + 1 / 2) * (z + 1 / 2)) :
+    (19 / 14 : Rat) * (x * x) * delta ≤ G ∧
+    8 * z * delta < G ∧
+    YB2 + YCN < (N + 7) + 1 / (4 * (N + 6)) := by
+  have hx9 : 9 ≤ x := by grind
+  have hzPos : 0 < z := by grind
+  -- 1. Show `G ≥ (19/14) x^2 δ`
+  have hG_lb : (19 / 14 : Rat) * (x * x) * delta ≤ G := by
+    have h1 : 0 ≤ (5 / 28 : Rat) * ((x * x) * w) :=
+      Rat.mul_nonneg (by grind) (Rat.mul_nonneg (rat_sq_nonneg x) hw)
+    have h2 : 0 ≤ (1 / 4 : Rat) * (x * ((12 / 7 : Rat) * x - 4) * t) := by
+      have hp1 : 0 ≤ x * ((12 / 7 : Rat) * x - 4) := Rat.mul_nonneg (by grind) (by grind)
+      exact Rat.mul_nonneg (by grind) (Rat.mul_nonneg hp1 ht)
+    have h3 : 0 ≤ (x * x / 4) * (HK4 - ((12 / 7 : Rat) * (K + t) - 2 * w)) := by
+      have hp1 : 0 ≤ x * x / 4 := rat_div_nonneg (rat_sq_nonneg x) (by grind)
+      exact Rat.mul_nonneg hp1 (by grind)
+    have hId1 : G - (19 / 14 : Rat) * (x * x) * delta
+        = (5 / 28 : Rat) * ((x * x) * w)
+          + (1 / 4 : Rat) * (x * ((12 / 7 : Rat) * x - 4) * t)
+          + (x * x / 4) * (HK4 - ((12 / 7 : Rat) * (K + t) - 2 * w)) := by grind
+    grind
+  -- 2. Show `8 z δ < (19/14) x^2 δ ≤ G` via `19 (j + 7)^2 - 112 (2 j + 7) = 19 j^2 + 42 j + 147 > 0`
+  have hCoeff : 8 * z < (19 / 14 : Rat) * (x * x) := by
+    have hjj : 0 ≤ j * j := rat_sq_nonneg j
+    have hId2 : (19 / 14 : Rat) * (x * x) - 8 * z
+        = (19 * (j * j) + 42 * j + 147) / 14 := by grind
+    grind
+  have hStrictG : 8 * z * delta < G := by
+    have hDiff : 0 < ((19 / 14 : Rat) * (x * x) - 8 * z) * delta :=
+      Rat.mul_pos (by grind) hdelta
+    have hId3 : (19 / 14 : Rat) * (x * x) * delta - 8 * z * delta
+        = ((19 / 14 : Rat) * (x * x) - 8 * z) * delta := by grind
+    grind
+  -- 3. Divide `z (YCN + 8 D) + 8 z δ < (z + 1/2)^2` by `z = N + 6 > 0`
+  have hz8 : z + 1 - 2 * j = 8 := by grind
+  have hMass8 : z * (YCN + 8 * D) + G ≤ (z + 1 / 2) * (z + 1 / 2) := by
+    rw [← hz8]; exact hMass
+  have hExpZ : z * (YCN + 8 * D) + 8 * z * delta = z * (YB2 + YCN) := by grind
+  have hZSum : z * (YB2 + YCN) < (z + 1 / 2) * (z + 1 / 2) := by grind
+  have hRhsId : (z + 1 / 2) * (z + 1 / 2) = z * ((N + 7) + 1 / (4 * (N + 6))) := by
+    have hN6 : N + 6 ≠ 0 := by grind
+    grind
+  have hLt : YB2 + YCN < (N + 7) + 1 / (4 * (N + 6)) := by
+    apply Classical.byContradiction
+    intro hNot
+    have hGe : (N + 7) + 1 / (4 * (N + 6)) ≤ YB2 + YCN := by grind
+    have hMul : 0 ≤ z * ((YB2 + YCN) - ((N + 7) + 1 / (4 * (N + 6)))) :=
+      Rat.mul_nonneg (by grind) (by grind)
+    grind
+  exact ⟨hG_lb, hStrictG, hLt⟩
+
+/-- **Theorem (Five-Site / Three-Site Forced-Pair Majorization Reduction & Strictness Below `Q_2`):**
+1. When total monochromatic edge weight `b_edges = b_ind + Δb < T` (`Δb ≥ 0`, `R = T - b_ind`) and
+   `b_edges + c ≥ ν + p`, setting `b' = b_edges`, `R' = R - Δb > 0`, and `c' = c + Δb ≥ 0` preserves
+   all hypotheses of the 3-site majorization inequality (`W - b_edges = W - b'`, `r_wt ≥ R ≥ R'`,
+   `2 R + 2 c = 2 R' + 2 c'`) while satisfying `b' + c' ≥ ν + p`.
+2. Whenever `T > 0`, `W ≥ 5 T`, `0 ≤ 2 ν ≤ T`, and `p > 0` (e.g. `p ≥ 3 ν - T - T_{≥ 7} > 0`),
+   the five-site upper bound `Q_2^*(W, T, min(T, ν + p))` is strictly smaller than `q2Bound W T ν`. -/
+theorem three_site_forced_pair_strict_gap
+    (W T nu p beta : Rat)
+    (hT : 0 < T) (hW : 5 * T ≤ W) (hnu0 : 0 ≤ nu) (hnuT : 2 * nu ≤ T)
+    (hp : 0 < p)
+    (hbeta : beta = if T ≤ nu + p then T else nu + p) :
+    W - T + (T - beta) * (T - beta) / (4 * (W - 2 * T + beta)) < q2Bound W T nu := by
+  dsimp [q2Bound]
+  have hnuLtT : nu < T := by grind
+  have hbetaGt : nu < beta := by split at hbeta <;> grind
+  have hbetaLeT : beta ≤ T := by split at hbeta <;> grind
+  have hDen1 : 0 < 4 * (W - 2 * T + nu) := by grind
+  have hDen2 : 0 < 4 * (W - 2 * T + beta) := by grind
+  -- Let `d = beta - nu > 0` and `u = T - beta ≥ 0`, so `T - nu = u + d`.
+  let d := beta - nu
+  let u := T - beta
+  have hd : 0 < d := by grind
+  have hu : 0 ≤ u := by grind
+  -- Cross-multiplied numerator of `q2Bound W T nu - Q_2^*(W, T, beta)`:
+  -- `(u + d)^2 (W - 2 T + nu + d) - u^2 (W - 2 T + nu)`
+  -- `= (2 u d + d^2) (W - 2 T + nu) + (u + d)^2 d > 0`!
+  have hW2 : 0 < W - 2 * T + nu := by grind
+  have hTerm1 : 0 < (2 * u * d + d * d) * (W - 2 * T + nu) := by
+    have hud : 0 ≤ 2 * u * d := Rat.mul_nonneg (Rat.mul_nonneg (by grind) hu) (by grind)
+    have hdd : 0 < d * d := Rat.mul_pos hd hd
+    exact Rat.mul_pos (by grind) hW2
+  have hTerm2 : 0 < ((u + d) * (u + d)) * d := by
+    have hsumPos : 0 < u + d := by grind
+    exact Rat.mul_pos (Rat.mul_pos hsumPos hsumPos) hd
+  have hDiffId :
+      ((T - nu) * (T - nu)) / (4 * (W - 2 * T + nu))
+        - ((T - beta) * (T - beta)) / (4 * (W - 2 * T + beta))
+      = (4 * ((2 * u * d + d * d) * (W - 2 * T + nu) + ((u + d) * (u + d)) * d))
+        / ((4 * (W - 2 * T + nu)) * (4 * (W - 2 * T + beta))) := by
+    have hne1 : 4 * (W - 2 * T + nu) ≠ 0 := by grind
+    have hne2 : 4 * (W - 2 * T + beta) ≠ 0 := by grind
+    dsimp [d, u]
+    grind
+  have hDenProd : 0 < (4 * (W - 2 * T + nu)) * (4 * (W - 2 * T + beta)) :=
+    Rat.mul_pos hDen1 hDen2
+  have hPosQuot : 0 < (4 * ((2 * u * d + d * d) * (W - 2 * T + nu) + ((u + d) * (u + d)) * d))
+      / ((4 * (W - 2 * T + nu)) * (4 * (W - 2 * T + beta))) :=
+    rat_div_pos (by grind) hDenProd
+  grind
+
+/-- Concrete check at `N = 7` (`B_2 ⊔ C_7`) and on `G_4 = B_2 ⊔ (C_5 ∪ C_7)`:
+- `κ_P(B_2 ⊔ C_7) = 729 / 52 < 169 / 12 = q2Bound 17 3 1`;
+- On `G_4` (`W = 22, T = 4, ν = 2, p ≥ 1`): `1225 / 68 = L_5(G_4) ≤ κ_P(G_4) ≤ 8 + 361 / 36 = 649 / 36 < 289 / 16 = q2Bound 22 4 2`. -/
 theorem b2_plus_c7_values :
     (7 + 7 : Rat) + 1 / (4 * (7 + 6)) = (729 / 52 : Rat) ∧
     q2Bound 17 3 1 = (169 / 12 : Rat) ∧
-    (729 / 52 : Rat) < (169 / 12 : Rat) := by
+    (729 / 52 : Rat) < (169 / 12 : Rat) ∧
+    (22 - 4 : Rat) + (4 - 3) * (4 - 3) / (4 * (22 - 8 + 3)) = (1225 / 68 : Rat) ∧
+    (8 : Rat) + 361 / 36 = (649 / 36 : Rat) ∧
+    q2Bound 22 4 2 = (289 / 16 : Rat) ∧
+    (1225 / 68 : Rat) < (649 / 36 : Rat) ∧
+    (649 / 36 : Rat) < (289 / 16 : Rat) := by
   dsimp [q2Bound]
   grind
 

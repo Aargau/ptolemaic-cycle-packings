@@ -22,6 +22,10 @@ Dec 28, 2026) Open Questions 1 & 2 and checks `#print axioms` on every exported 
 #print axioms PtolemaicCyclePackings.c5c7_pair2_strict_below_at_small_diameter
 #print axioms PtolemaicCyclePackings.mixed_pentagon_forced_pairs
 #print axioms PtolemaicCyclePackings.b2_plus_cN_common_diameter_sharp
+#print axioms PtolemaicCyclePackings.b2FourSite_mass_sos_identity
+#print axioms PtolemaicCyclePackings.b2FourSite_at_1_26_admissible_and_exceeds_8D
+#print axioms PtolemaicCyclePackings.b2_plus_cN_gt_diameter_mixed_mass
+#print axioms PtolemaicCyclePackings.three_site_forced_pair_strict_gap
 #print axioms PtolemaicCyclePackings.b2_plus_c7_values
 #print axioms PtolemaicCyclePackings.b3_equality_three_site_rigidity
 #print axioms PtolemaicCyclePackings.same_color_ptolemy_identity

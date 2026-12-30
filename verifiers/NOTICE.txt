@@ -1,0 +1,43 @@
+Ptolemaic Cycle Packings — Ancillary Verification Suite (`anc/`)
+Copyright 2026 Justin Bronder (Corabo Inc., San Jose, CA)
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use these files except in compliance with the License.
+A full copy of the License is provided in `LICENSE-Apache-2.0.txt`
+(and at http://www.apache.org/licenses/LICENSE-2.0).
+
+This ancillary verification suite includes code and exact rational certificate
+data adapted from:
+
+  Przemysław Lepiarz, "Sharp Ptolemaic bounds for fractional packings of
+  incompatible cycles" (hexagon:2612.10141v1, repository release v4.0,
+  December 2026), https://github.com/przemeqq/quantum-network
+  Copyright 2026 Przemysław Lepiarz
+  Licensed under the Apache License, Version 2.0 (Apache-2.0).
+
+Summary of Adapted Upstream Components and Modifications (Apache-2.0 §4(b)):
+1. `verify_ptolemaic_cycle_packings.py`:
+   - Adapts exact integer/rational rounding helpers and heptagon interval
+     obstruction checkers (`param`, `short`, `long`) from
+     `paper/v4.0/data/049-wiele-siedem/sprawdz.py`, and `L >= 7` rim/path
+     rational checks from `016-dziewiec/sprawdz.py` and
+     `047-wiele-nieparzyste/sprawdz.py`.
+   - Modified by Justin Bronder (2026) to add AST zero-float enforcement,
+     8-class `(C_5, C_7)` isomorphism classification and Farkas dual
+     certificates, mixed `n_C >= 7` scaling and `check_two_mid_interval`
+     across 1,005 intervals, mixed-pentagon phase-transition and 3-site
+     defect checks, 4-site `{A, B, S, X}` and Step 2 / `B_3` rigidity checks,
+     outward-expanded heptagon strictness intervals, integration with the
+     13,538-leaf pentagon verifier, and planted mutation self-tests.
+2. `verify_pentagon_13538_leaves.py` and `pentagon_13538_certificates.json.xz`:
+   - Adapts the exact rational certificate checkers and certificate trees from
+     `027-trzy-pieciokaty`, `031-blokady` (`t = 9`), `034-sciezka-trzy`,
+     `036-dlugie-greedy`, `043-wybor` (`t = 9`), `060-piec-ciagle`,
+     `064-piec-styczna`, `077-piec-srednica`, and `079-piec-krotkie` in
+     `https://github.com/przemeqq/quantum-network` (`v4.0`).
+   - Modified by Justin Bronder (2026) to consolidate all `13,538` pentagon
+     certificate leaves (`108 + 1,568 + 150 + 9,614 + 608 + 1,490`) and the
+     `077` polynomial checks into a standalone zero-float stdlib module with
+     AST zero-float enforcement, strict equality-exclusion assertions, and
+     exact rational active-basis Farkas dual certificates on the 65 boundary
+     leaves of `060` and `064`.
