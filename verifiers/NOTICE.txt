@@ -29,7 +29,7 @@ Summary of Adapted Upstream Components and Modifications (Apache-2.0 §4(b)):
      defect checks, 4-site `{A, B, S, X}` and Step 2 / `B_3` rigidity checks,
      outward-expanded heptagon strictness intervals, integration with the
      13,538-leaf pentagon verifier, and planted mutation self-tests.
-2. `verify_pentagon_13538_leaves.py` and `pentagon_13538_certificates.json.xz`:
+2. `verify_pentagon_13538_leaves.py` and `pentagon_13538_certs_1.json`..`pentagon_13538_certs_7.json`:
    - Adapts the exact rational certificate checkers and certificate trees from
      `027-trzy-pieciokaty`, `031-blokady` (`t = 9`), `034-sciezka-trzy`,
      `036-dlugie-greedy`, `043-wybor` (`t = 9`), `060-piec-ciagle`,

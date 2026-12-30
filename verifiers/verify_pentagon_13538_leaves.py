@@ -22,7 +22,7 @@
 # Modifications by Justin Bronder (2026):
 #   1. Consolidated all six tree verifiers (108 + 1,568 + 150 + 9,614 + 608 + 1,490 = 13,538 leaves)
 #      plus the `077` polynomial/box checks into a single pure-stdlib zero-floating-point module
-#      reading `pentagon_13538_certificates.json.xz`.
+#      reading `pentagon_13538_certs_1.json`..`pentagon_13538_certs_7.json`.
 #   2. Replaced all decimal string literals by exact integer-pair `Fraction(p, q)` constructors.
 #   3. Added strict equality-rigidity checks for Lemma 5.3 (Question 1, n = 5, T >= 3*nu > 0):
 #      - `027`: strict negativity on all 96 diameter leaves and strict negative vertex-projection
@@ -40,12 +40,11 @@ from fractions import Fraction as F
 from functools import lru_cache
 from itertools import combinations, product
 import json
-import lzma
 from math import lcm
 from pathlib import Path
 
 
-CERT_BUNDLE_NAME = "pentagon_13538_certificates.json.xz"
+CERT_SHARD_NAMES = tuple(f"pentagon_13538_certs_{i}.json" for i in range(1, 8))
 
 
 def decode_opcode_tree(node, opcodes: list):
@@ -2051,12 +2050,18 @@ def verify_060_and_064_trees(proofs_060: dict, proofs_064: dict, duals: dict) ->
     return {"leaves_060": tot60, "stats_060": dict(stats60), "leaves_064": tot64, "stats_064": dict(stats64)}
 
 
-def verify_all_13538_pentagon_leaves(bundle_path: Path | None = None, mutate_027: bool = False) -> dict:
-    """Load `pentagon_13538_certificates.json.xz` and execute all 13,538 leaf checks + 077."""
-    if bundle_path is None:
-        bundle_path = Path(__file__).resolve().with_name(CERT_BUNDLE_NAME)
-    raw = lzma.decompress(bundle_path.read_bytes()).decode("utf-8")
-    bundle = json.loads(raw)
+def verify_all_13538_pentagon_leaves(bundle_dir: Path | None = None, mutate_027: bool = False) -> dict:
+    """Load `pentagon_13538_certs_1..7.json` and execute all 13,538 leaf checks + 077."""
+    if bundle_dir is None:
+        bundle_dir = Path(__file__).resolve().parent
+    bundle: dict = {}
+    for sname in CERT_SHARD_NAMES:
+        part = json.loads((bundle_dir / sname).read_text(encoding="utf-8"))
+        for k, v in part["data"].items():
+            if k in bundle and isinstance(bundle[k], dict) and isinstance(v, dict):
+                bundle[k].update(v)
+            else:
+                bundle[k] = v
     opcodes = bundle["opcodes"]
 
     trees_027 = {k: decode_opcode_tree(v, opcodes) for k, v in bundle["027"].items()}
