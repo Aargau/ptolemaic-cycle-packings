@@ -30,7 +30,7 @@ Summary of Adapted Upstream Components and Modifications (Apache-2.0 §4(b)):
      all 600 heptagon intervals; integration with the 13,538-leaf pentagon
      rigidity suite; and planted falsehood mutation self-tests.
 2. `verifiers/verify_pentagon_13538_leaves.py` and
-   `verifiers/pentagon_13538_certificates.json.xz`:
+   `verifiers/pentagon_13538_certificates.json`:
    - Adapts the exact rational certificate checkers and certificate trees from
      `027-trzy-pieciokaty`, `031-blokady` (`t = 9`), `034-sciezka-trzy`,
      `036-dlugie-greedy`, `043-wybor` (`t = 9`), `060-piec-ciagle`,
